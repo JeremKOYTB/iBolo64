@@ -49,9 +49,15 @@ try {
   Wait-For 'window' { Find-Control }
   Wait-For 'not running: start, no screenshot' { (Test-Enabled $start) -and -not (Test-Enabled $shot) }
   Wait-For 'in English' { (Get-Title) -eq 'iBolo64 Control' }
-  $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$interface, [IntPtr]::Zero)
-  foreach ($press in 0x26, 0x0D) { $null = [Test.User]::PostMessageW($window, $key, [IntPtr]$press, [IntPtr]::Zero) }  # up: the last one, Korean
-  Wait-For 'another language' { (Get-Content $language) -eq 'ko' -and (Get-Title) -like 'iBolo64 ?*' -and (Get-Title) -ne 'iBolo64 Control' }
+  $script:asked = 0
+  Wait-For 'another language' {
+    # Again every second: other windows of the desktop can close the menu.
+    if ($script:asked++ % 10 -eq 0 -and (Get-Content $language) -ne 'ko') {
+      $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$interface, [IntPtr]::Zero)
+      foreach ($press in 0x26, 0x0D) { $null = [Test.User]::PostMessageW($window, $key, [IntPtr]$press, [IntPtr]::Zero) }  # up: the last one, Korean
+    }
+    (Get-Content $language) -eq 'ko' -and (Get-Title) -like 'iBolo64 ?*' -and (Get-Title) -ne 'iBolo64 Control'
+  }
   $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$sound, [IntPtr]::Zero)
   Wait-For 'sound off' { (Test-Path "$base\sound") -and (Get-Content "$base\sound") -eq 'off' }
   $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$sound, [IntPtr]::Zero)

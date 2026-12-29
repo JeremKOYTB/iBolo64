@@ -308,7 +308,11 @@ int host(const wchar_t* root, const Process& options, const panel_window::Option
     int32_t status = 0;
     if (idroid::proc::ended(first, &status)) {
       finish();
-      return status & 0x7F ? 128 + (status & 0x7F) : status >> 8 & 0xFF;
+      const int code = status & 0x7F ? 128 + (status & 0x7F) : status >> 8 & 0xFF;
+      // Not by returning: the graphics library still has threads, which its destructors do not expect.
+      fflush(nullptr);
+      if (has_gpu) TerminateProcess(GetCurrentProcess(), static_cast<UINT>(code));
+      return code;
     }
   }
 }
