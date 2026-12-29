@@ -28,7 +28,7 @@ It currently reaches the Home Screen of iOS 27.2.1 and supports mouse and keyboa
 ### Steps
 
 1. Download `iBolo64-setup.exe` from [Releases](https://github.com/git9976/iBolo64/releases/latest), or [build it yourself](#building-and-packaging), and run it. It installs for the current user, without administrator rights.
-2. Open iBolo64 and drop the full IPSW of iOS 27.2.1 (24B156) for iPhone 14 (iPhone14,7) on the control window. You need to provide the IPSW yourself. Importing needs a network connection and at least 22 GB of free disk space.
+2. Open iBolo64 and drop the full IPSW of the [**firmware this app supports**](https://github.com/git9976/iBolo64/releases/latest) on the control window. You need to provide the IPSW yourself. Importing needs a network connection and at least 22 GB of free disk space.
 3. Click "Start" in the control window. iOS opens in a window of its own.
 
 Importing and the first start take about 5 minutes each. The first start of iOS and the first opening of an app stutter because instructions have to be translated. This is normal.
