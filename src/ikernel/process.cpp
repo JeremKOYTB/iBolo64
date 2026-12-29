@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "base/world.h"
+#include "ikernel/async_files.h"
 #include "ikernel/channels.h"
 #include "ikernel/file_table.h"
 #include "ikernel/futex.h"
@@ -80,6 +81,7 @@ ForkResult fork_process(GuestCpu& cpu) {
   if (child) {
     cpu.after_fork_child();
     futex::after_fork_child();
+    async_files::reset_after_fork();
     g_children.clear();  // the parent's
     idroid::proc::fork_child(pid);
     channels::after_fork_child(channels);

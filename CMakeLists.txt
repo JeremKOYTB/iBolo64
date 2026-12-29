@@ -39,6 +39,7 @@ add_executable(ikernel
   src/xnu/iokit_host.cpp
   src/xnu/surface_memory.cpp
   src/ikernel/accounting.cpp
+  src/ikernel/async_files.cpp
   src/ikernel/channels.cpp
   src/ikernel/crash_report.cpp
   src/ikernel/semaphores.cpp
@@ -188,6 +189,7 @@ add_guest_test(exclusive)
 add_guest_test(shared)
 add_guest_test(fork_threads)
 add_guest_test(files)
+add_guest_test(async_files)
 add_guest_test(signals)
 add_guest_test(channels)
 add_guest_test(internet)
@@ -209,6 +211,13 @@ file(WRITE "${CMAKE_BINARY_DIR}/root/camera/camera" "test\n")
 add_custom_command(TARGET guest_camera POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
   "${CMAKE_BINARY_DIR}/guest/camera" "${camera_root}/usr/libexec/cameracaptured" VERBATIM)
 add_test(NAME guest_camera COMMAND ikernel --root "${camera_root}" /usr/libexec/cameracaptured)
+
+add_guest(first_start)
+set(first_root "${CMAKE_BINARY_DIR}/root/first_start")
+file(MAKE_DIRECTORY "${first_root}/dev" "${first_root}/sbin" "${first_root}/private/var/preferences")
+add_custom_command(TARGET guest_first_start POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
+  "${CMAKE_BINARY_DIR}/guest/first_start" "${first_root}/sbin/launchd" VERBATIM)
+add_test(NAME guest_first_start COMMAND ikernel --no-window --no-gpu --root "${first_root}" /sbin/launchd)
 
 add_guest(waits)
 add_guest(shared_events)

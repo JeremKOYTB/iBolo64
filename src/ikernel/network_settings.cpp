@@ -13,7 +13,8 @@
 namespace idw::ikernel::network_settings {
 namespace {
 
-constexpr char kPath[] = "/private/var/preferences/SystemConfiguration/preferences.plist";
+constexpr char kFolder[] = "/private/var/preferences/SystemConfiguration";
+constexpr wchar_t kFile[] = L"\\preferences.plist";
 constexpr char kService[] = "7C1B6B0E-5B0A-4E0C-9D39-4B1D5D6E0A01", kSet[] = "7C1B6B0E-5B0A-4E0C-9D39-4B1D5D6E0A02";
 
 std::string text_of(uint32_t ip) {
@@ -52,9 +53,11 @@ std::string settings() {
 
 void prepare() {
   path::Resolved r;
-  if (path::resolve(kPath, true, &r)) return;
+  if (path::resolve(kFolder, true, &r)) return;
+  // A system that has not been started yet has no such folder.
+  CreateDirectoryW(r.host.c_str(), nullptr);
   // Written over, not replaced: its owner and mode stay.
-  const HANDLE file = CreateFileW(r.host.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, 0, nullptr);
+  const HANDLE file = CreateFileW((r.host + kFile).c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_ALWAYS, 0, nullptr);
   if (file == INVALID_HANDLE_VALUE) return;
   LARGE_INTEGER size;
   std::string now;

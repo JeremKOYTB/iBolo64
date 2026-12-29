@@ -13,6 +13,7 @@
 
 #include "base/log.h"
 #include "ikernel/accounting.h"
+#include "ikernel/async_files.h"
 #include "ikernel/commpage.h"
 #include "ikernel/crash_report.h"
 #include "ikernel/exec.h"
@@ -172,7 +173,8 @@ Result bsd(GuestCpu& cpu, int number, const uint64_t* a) {
   Result file_result;
   if (files::call(number, a, &file_result) || sockets::call(number, a, &file_result) || poll::call(number, a, &file_result) || necp::call(number, a, &file_result) || identity::call(number, a, &file_result) ||
       system::call(number, a, &file_result) || exec::call(number, a, &file_result) ||
-      accounting::call(number, a, &file_result) || semaphores::call(number, a, &file_result))
+      accounting::call(number, a, &file_result) || semaphores::call(number, a, &file_result) ||
+      async_files::call(number, a, &file_result))
     return file_result;
   if (events_call(cpu, number, a, &file_result)) return file_result;
   if (number == idroid::gen::B_map_with_linking_np) return {kEnosys};  // dyld then does it itself
