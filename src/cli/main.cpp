@@ -333,12 +333,6 @@ int start_command(const Places& places) {
   if (!InitializeProcThreadAttributeList(startup.lpAttributeList, 1, 0, &size) ||
       !UpdateProcThreadAttribute(startup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, files, sizeof files, nullptr, nullptr))
     return fail("cannot start iOS");
-  // This version draws with the NVIDIA driver; without this Windows may offer the other card.
-  wchar_t system[MAX_PATH];
-  GetSystemDirectoryW(system, MAX_PATH);
-  constexpr wchar_t kDrivers[] = L"VK_LOADER_DRIVERS_SELECT";
-  if (!GetEnvironmentVariableW(kDrivers, nullptr, 0) && fs::exists(fs::path(system) / L"nvapi64.dll", error))
-    SetEnvironmentVariableW(kDrivers, L"nv-vk64.json");
   std::wstring command = quoted(ikernel) + L" --root " + quoted(places.root) + L" /sbin/launchd";
   PROCESS_INFORMATION process;
   // A console of its own that nobody sees: iOS goes on when this one is closed.

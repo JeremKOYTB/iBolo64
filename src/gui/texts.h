@@ -56,6 +56,13 @@ inline constexpr Text kSystemSettings{L"系统设置", L"系統設定", L"System
 inline constexpr Text kProcesses{L"进程", L"處理程序", L"Processes", L"プロセス", L"프로세스"};
 inline constexpr Text kOwnMemory{L"内存占用（不含共享）", L"記憶體用量（不含共用）", L"Memory (excl. shared)", L"メモリ（共有を除く）", L"메모리(공유 제외)"};
 inline constexpr Text kUsedMemory{L"电脑内存占用", L"電腦記憶體使用量", L"PC memory in use", L"PC のメモリ使用量", L"PC 메모리 사용량"};
+inline constexpr Text kDownload{L"下载 IPSW", L"下載 IPSW", L"Download IPSW", L"IPSW をダウンロード", L"IPSW 다운로드"};
+inline constexpr Text kDownloadOpened{L"已在浏览器中打开 Apple 的下载链接，文件约 11.4 GB。下载完成后，请将文件拖放到此窗口。",
+                                      L"已在瀏覽器中開啟 Apple 的下載連結，檔案約 11.4 GB。下載完成後，請將檔案拖放到此視窗。",
+                                      L"Apple's download link was opened in the browser (about 11.4 GB). When it is done, drop the file on this window.",
+                                      L"Apple のダウンロードリンクをブラウザーで開きました（約 11.4 GB）。完了後、ファイルをこのウィンドウにドロップしてください。",
+                                      L"브라우저에서 Apple 다운로드 링크를 열었습니다(약 11.4GB). 완료되면 파일을 이 창에 끌어다 놓으십시오."};
+inline constexpr Text kNoBrowser{L"无法打开浏览器。", L"無法開啟瀏覽器。", L"The browser could not be opened.", L"ブラウザーを開けませんでした。", L"브라우저를 열 수 없습니다."};
 inline constexpr Text kImport{L"导入 IPSW", L"匯入 IPSW", L"Import IPSW", L"IPSW をインポート", L"IPSW 가져오기"};
 inline constexpr Text kLocation{L"存放位置", L"存放位置", L"Storage location", L"保存場所", L"저장 위치"};
 inline constexpr Text kStart{L"启动系统", L"啟動系統", L"Start", L"起動", L"시작"};

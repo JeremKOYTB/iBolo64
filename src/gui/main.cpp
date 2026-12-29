@@ -55,7 +55,7 @@ constexpr DWORD kBetweenLooks = 2000;
 constexpr int kWidth = 690, kHeight = 680, kSide = 210, kRow = 46;
 constexpr int kLeft = kSide + 20, kAcross = kWidth - kSide - 40, kHalf = (kAcross - 10) / 2, kThird = (kAcross - 20) / 3;
 
-enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700 };
+enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700 };
 enum SerialBox : int { kSerialBox = 2, kSerialNote = 10, kSerialText, kSerialRandom, kSerialDefault };  // in ibolo64w.rc
 
 // ---- what is seen --------------------------------------------------------------------------------
@@ -558,7 +558,7 @@ void draw_item(const DRAWITEMSTRUCT& d) {
   const auto id = static_cast<Id>(d.CtlID);
   if (id == kSystems) return draw_system(d);
   const RECT r = d.rcItem;
-  Canvas c(d.hDC, r, id == kImport || id == kImportShown || id == kFolderOfAll ? g_colors.card : g_colors.back);
+  Canvas c(d.hDC, r, id == kDownload || id == kImport || id == kImportShown || id == kFolderOfAll ? g_colors.card : g_colors.back);
   const std::wstring text = text_of(d.hwndItem);
   if (id == kStatus) {
     const int size = px(9);
@@ -653,8 +653,9 @@ void put(Id id, int x, int y, int width, int height) {
   SetWindowPos(item(id), nullptr, px(x), px(y), px(width), px(height), SWP_NOZORDER | SWP_NOACTIVATE);
 }
 void lay_out() {
-  put(kSystems, 8, 94, kSide - 16, 440);
-  put(kImportShown, 16, 542, kSide - 32, 36);
+  put(kSystems, 8, 94, kSide - 16, 394);
+  put(kImportShown, 16, 496, kSide - 32, 36);
+  put(kDownload, 16, 538, kSide - 32, 36);
   put(kImport, 16, 584, kSide - 32, 36);
   put(kFolderOfAll, 16, 630, kSide - 32, 36);
   put(kInterface, kLeft + kAcross - 34, 14, 34, 34);
@@ -1064,6 +1065,7 @@ void speak() {
 void label() {
   SetWindowTextW(g_window, say(t::kTitle));
   SetWindowTextW(item(kInterface), say(t::kInterfaceLanguage));
+  SetWindowTextW(item(kDownload), say(t::kDownload));
   SetWindowTextW(item(kImport), say(g_importing ? t::kCancelImport : t::kImport));
   SetWindowTextW(item(kFolderOfAll), say(t::kLocation));
   SetWindowTextW(item(kStart), say(t::kStart));
@@ -1102,6 +1104,14 @@ void choose_interface() {
   refresh();
 }
 
+// The browser does it, from Apple.
+void download_firmware() {
+  constexpr wchar_t kFirmware[] =
+      L"https://updates.cdn-apple.com/2026FallFCS/c88fcdd7-5c0b-4f57-81f3-42fc081327fc/iPhone14,7_27.2.1_24B156_Restore.ipsw";
+  const bool opened = reinterpret_cast<INT_PTR>(ShellExecuteW(g_window, L"open", kFirmware, nullptr, nullptr, SW_SHOWNORMAL)) > 32;
+  tell(say(opened ? t::kDownloadOpened : t::kNoBrowser), !opened);
+}
+
 void press(int id) {
   if (id == kMessage && !g_shown_file.empty()) return show_file(g_shown_file);
   if (id == kImport && !g_import_busy) return give(choose(true));
@@ -1113,6 +1123,7 @@ void press(int id) {
     return;
   }
   if (id == kInterface) return choose_interface();
+  if (id == kDownload) return download_firmware();
   if (!g_working.empty()) return;
   switch (id) {
     case kStart: return work(say(t::kStarting), start);
@@ -1165,7 +1176,7 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
       };
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW, kStatus);
       add(L"LISTBOX", WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, kSystems);
-      for (const Id id : {kImport, kFolderOfAll, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kClean, kCamera, kMicrophone, kSound, kInterface})
+      for (const Id id : {kDownload, kImport, kFolderOfAll, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kClean, kCamera, kMicrophone, kSound, kInterface})
         SetWindowSubclass(add(L"BUTTON", WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, id), button_proc, 0, 0);
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW | SS_NOTIFY, kMessage);
       add(L"STATIC", SS_OWNERDRAW, kImportShown);
