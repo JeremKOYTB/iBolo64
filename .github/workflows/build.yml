@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Builds and tests everything and keeps the installer and the ZIP file with the run. Started by hand
+# with "release", it also drafts a release of the version in CMakeLists.txt, which nobody sees until
+# someone publishes it.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Draft a release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            _deps/downloads
+            _deps/cargo/registry/cache
+            _deps/gopath/pkg/mod/cache/download
+          key: deps-${{ hashFiles('scripts/fetch-deps.ps1', 'third_party/reims-vgpu/*.patch', 'third_party/metal2vulkan/*.patch') }}
+      - name: Build, test and package
+        run: scripts/build-all.ps1
+      - name: The licenses in the repository are up to date
+        run: scripts/collect-licenses.ps1 -Check
+      - name: Test the installer
+        run: tests/installer.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iBolo64
+          path: |
+            _build/package/iBolo64-setup.exe
+            _build/package/iBolo64.zip
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          version=$(sed -n 's/^project(ibolo64 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          test -n "$version"
+          gh run download "$GITHUB_RUN_ID" --name iBolo64 --dir files
+          (cd files && sha256sum iBolo64-setup.exe iBolo64.zip > SHA256SUMS.txt)
+          gh release create "v$version" files/* --draft --target "$GITHUB_SHA" --title "iBolo64 $version" --generate-notes

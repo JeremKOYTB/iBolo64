@@ -1,0 +1,16 @@
+# reims-vgpu
+
+Metal for the guest, carried out with Vulkan on the host. From https://github.com/steelbrain/reims-vgpu
+at revision `e343e4c18365b9e0fcd17b6f6b4bdc8f9fa9fbf1`, GPL-2.0-or-later OR LGPL-3.0-or-later (see `LICENSE`).
+
+The sources are not in this repository: `scripts/fetch-deps.ps1` fetches that revision into
+`_deps/src/reims-vgpu`, applies `reims-vgpu.patch` and checks that the result is the expected one.
+The patch holds
+
+- the changes that iDroid (https://github.com/tiann/iDroid, `gpu/patches/reims-vgpu` at
+  `648bf35baa699f8a814e8c61c16670a692cc7757`) makes, with its preparation for Android done, and
+- the changes for Windows on top: the window of the host program (`native/hwnd.rs`), memory shared with the
+  guest's processes, and ASTC textures decoded where the graphics card has none (`rt_platform/astc.rs`).
+
+To change it, work in `_deps/src/reims-vgpu`, write the difference to that revision with
+`git diff --binary --full-index`, and put the new tree (`git write-tree`) into `scripts/fetch-deps.ps1`.

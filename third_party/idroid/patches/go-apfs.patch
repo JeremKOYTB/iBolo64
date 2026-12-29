@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# On top of upstream iDroid's patches of go-apfs: inflate without the C library.
+
+diff --git a/reader.go b/reader.go
+index 134c36b..b45a9c1 100644
+--- a/reader.go
++++ b/reader.go
+@@ -3,6 +2,0 @@ package apfs
+-/*
+-#cgo LDFLAGS: -lz
+-#include <zlib.h>
+-*/
+-import "C"
+-
+@@ -23 +16,0 @@ import (
+-	"unsafe"
+@@ -27,0 +21 @@ import (
++	kzlib "github.com/klauspost/compress/zlib"
+@@ -1173,0 +1168,2 @@ var encodedPool = sync.Pool{New: func() any { return new([readerChunkSize + 1]by
++var inflaterPool sync.Pool
++
+@@ -1189,5 +1185,18 @@ func (r *compressedReader) inflateChunk(index int, dst []byte) error {
+-	// uncompress verifies the stream checksum and rejects excess output.
+-	n := C.uLongf(len(dst))
+-	status := C.uncompress((*C.Bytef)(unsafe.Pointer(&dst[0])), &n, (*C.Bytef)(unsafe.Pointer(&src[0])), C.uLong(len(src)))
+-	if status != C.Z_OK || int(n) != len(dst) {
+-		return fmt.Errorf("zlib chunk %d: status %d, decoded %d bytes, want %d", index, status, n, len(dst))
++	// Windows has no zlib to link with. The read of the end verifies the stream checksum.
++	z, _ := inflaterPool.Get().(io.ReadCloser)
++	var err error
++	if z == nil {
++		z, err = kzlib.NewReader(bytes.NewReader(src))
++	} else {
++		err = z.(kzlib.Resetter).Reset(bytes.NewReader(src), nil)
++	}
++	if err != nil {
++		return fmt.Errorf("zlib chunk %d: %w", index, err)
++	}
++	defer inflaterPool.Put(z)
++	if n, err := io.ReadFull(z, dst); err != nil {
++		return fmt.Errorf("zlib chunk %d: decoded %d bytes, want %d: %w", index, n, len(dst), err)
++	}
++	var end [1]byte
++	if n, err := io.ReadFull(z, end[:]); n != 0 || err != io.EOF {
++		return fmt.Errorf("zlib chunk %d: does not end after %d bytes: %w", index, len(dst), err)

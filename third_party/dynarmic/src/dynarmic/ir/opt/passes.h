@@ -1,0 +1,50 @@
+/* This file is part of the dynarmic project.
+ * Copyright (c) 2016 MerryMage
+ * SPDX-License-Identifier: 0BSD
+ */
+
+#pragma once
+
+namespace Dynarmic::A32 {
+struct UserCallbacks;
+}
+
+namespace Dynarmic::A64 {
+struct UserCallbacks;
+struct UserConfig;
+}  // namespace Dynarmic::A64
+
+namespace Dynarmic::IR {
+class Block;
+}
+
+namespace Dynarmic::Optimization {
+
+struct PolyfillOptions {
+    bool sha256 = false;
+    bool vector_multiply_widen = false;
+
+    bool operator==(const PolyfillOptions&) const = default;
+};
+
+struct A32GetSetEliminationOptions {
+    bool convert_nzc_to_nz = false;
+    bool convert_nz_to_nzc = false;
+};
+
+void PolyfillPass(IR::Block& block, const PolyfillOptions& opt);
+void A32ConstantMemoryReads(IR::Block& block, A32::UserCallbacks* cb);
+void A32GetSetElimination(IR::Block& block, A32GetSetEliminationOptions opt);
+void A64CallbackConfigPass(IR::Block& block, const A64::UserConfig& conf);
+/// Takes the tag off the base register once for all accesses near it: they get what A64CleanAddress gives, and an offset.
+void A64CleanAddresses(IR::Block& block);
+/// With precise_memory_accesses every register is stored before an access, which may end the block.
+void A64GetSetElimination(IR::Block& block, bool precise_memory_accesses = false);
+void A64MergeInterpretBlocksPass(IR::Block& block, A64::UserCallbacks* cb);
+void ConstantPropagation(IR::Block& block);
+void DeadCodeElimination(IR::Block& block);
+void IdentityRemovalPass(IR::Block& block);
+void VerificationPass(const IR::Block& block);
+void NamingPass(IR::Block& block);
+
+}  // namespace Dynarmic::Optimization

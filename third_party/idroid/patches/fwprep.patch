@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Local changes to upstream iDroid's tools/fwprep.
+
+diff --git a/cache.go b/cache.go
+index c24b72b..3a5ff36 100644
+--- a/cache.go
++++ b/cache.go
+@@ -1276,6 +1276,10 @@ func HostOptions() Options {
+ }
+ 
+ func hostOptions(goos, goarch string, hwcap func(uint64) bool) Options {
++	if goos == "windows" {
++		// The translator has no RCpc and no PAuth, and reads a pair in halves.
++		return Options{Ldar: true, NoPauth: true, NoLse2: true}
++	}
+ 	linux := goos == "linux" || goos == "android"
+ 	arm64 := goarch == "arm64"
+ 	return Options{
+@@ -1422,7 +1426,9 @@ func prepareCacheFile(path string, o Options, patch bool) error {
+ 				if err := writeTSDIndex(filepath.Dir(path), b[0x58:0x68], m.addr, sites); err != nil {
+ 					return err
+ 				}
+-				rewriteTpidrro(b, m)
++				if runtime.GOOS != "windows" { // the translator has the guest's TPIDRRO_EL0
++					rewriteTpidrro(b, m)
++				}
+ 			}
+ 		}
+ 		if patch {
+diff --git a/data.go b/data.go
+index 7e116da..86a8d90 100644
+--- a/data.go
++++ b/data.go
+@@ -58,8 +58,11 @@ func prepareData(root, ikernel string, lockscreen bool, islandFill string) error
+ 		return err
+ 	}
+ 
+-	if err := makeDisk(root, ikernel); err != nil {
+-		return err
++	// The disk image needs an ikernel that runs newfs_apfs: "none" leaves it for later.
++	if ikernel != "none" {
++		if err := makeDisk(root, ikernel); err != nil {
++			return err
++		}
+ 	}
+ 
+ 	// The persona manifest restore leaves for usermanagerd: version 1, no users yet (it

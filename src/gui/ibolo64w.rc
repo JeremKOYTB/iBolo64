@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+1 ICON "ibolo64.ico"
+1 24 "gui/ibolo64w.manifest"
+// The serial number; main.cpp fills in the texts.
+2 DIALOGEX 0, 0, 220, 82
+STYLE 0x90C80880  // popup, visible, caption, system menu, centered on its owner
+FONT 9, "Segoe UI"
+BEGIN
+  LTEXT "", 10, 10, 8, 200, 18
+  EDITTEXT 11, 10, 30, 200, 14
+  PUSHBUTTON "", 12, 10, 58, 46, 15
+  PUSHBUTTON "", 13, 60, 58, 46, 15
+  DEFPUSHBUTTON "", 1, 114, 58, 46, 15
+  PUSHBUTTON "", 2, 164, 58, 46, 15
+END
