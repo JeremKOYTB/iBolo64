@@ -30,6 +30,7 @@ iBolo64 以 iDroid 為基礎開發，可在 x64 Windows 電腦上執行 iOS，�
 1. 從 [Releases](https://github.com/git9976/iBolo64/releases/latest) 下載 `iBolo64-setup.exe`，或[自行編譯](#編譯和打包)，然後執行。僅為目前的使用者安裝，無需系統管理員權限。
 2. 打開 iBolo64，將[**本程式支援的韌體**](https://github.com/git9976/iBolo64/releases/latest)（完整 IPSW）拖放到控制視窗。IPSW 須自行準備。匯入需要網路連線和至少 22 GB 可用磁碟空間。
 3. 在控制視窗中按一下「啟動系統」，iOS 會在單獨的視窗中顯示。
+4. 首次進入主畫面後，請等待幾分鐘，然後在控制視窗中按一下「重新啟動」。
 
 匯入和首次啟動較為耗時，各需約 5 分鐘。首次啟動 iOS 和首次打開 App 時需要轉譯指令，會導致卡頓，屬於正常現象。
 
