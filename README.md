@@ -28,8 +28,8 @@ It currently reaches the Home Screen of iOS 27.2.1 and supports mouse and keyboa
 ### Steps
 
 1. Download `iBolo64-setup.exe` from [Releases](https://github.com/git9976/iBolo64/releases/latest), or [build it yourself](#building-and-packaging), and run it. It installs for the current user, without administrator rights.
-2. Open iBolo64 and drop the full IPSW of the [**firmware this app supports**](https://github.com/git9976/iBolo64/releases/latest) on the control window. You need to provide the IPSW yourself. Importing needs a network connection and at least 22 GB of free disk space.
-3. Click "Start" in the control window. iOS opens in a window of its own. Importing takes about 5 minutes, and the first start takes about another 5 minutes to reach the Home Screen. Please be patient.
+2. Open iBolo64 and drop the full IPSW of the [**firmware this app supports**](https://github.com/git9976/iBolo64/releases/latest) on the control window. You need to provide the IPSW yourself. Importing needs a network connection and at least 22 GB of free disk space, and takes about 5 minutes.
+3. Click "Start" in the control window. iOS opens in a window of its own. The first start is slower: the Home Screen appears after about 5 minutes.
 4. **Wait for compilation.** iOS and its apps are built for ARM and have to be translated into x86 instructions to run. When the Home Screen first appears, CPU usage may be high, the wallpaper may be black, apps may load slowly and the system may stutter. The translations are kept, so unless there are other compatibility issues, it usually becomes smooth after about **15 minutes** of use.
 
 ## Usage
