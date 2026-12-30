@@ -11,6 +11,7 @@
 #include <winternl.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstring>
 #include <memory>
 #include <optional>
@@ -1321,8 +1322,34 @@ Result device_control(uint64_t fd, uint32_t request, uint64_t argument) {
   }
 }
 
+// APFSIOC_DIR_STATS_OP: what a directory holds, for the sizes in Settings.
+int directory_statistics(const path::Resolved& file, uint64_t data) {
+  struct {
+    uint32_t operation, pad;
+    uint64_t flags;
+    uint32_t attributes, pad2[3];
+    uint64_t inode, unused[2], entries, bytes, cloned, purgeable, rest[23];
+  } s;
+  static_assert(sizeof s == 272 && offsetof(decltype(s), inode) == 0x20 && offsetof(decltype(s), entries) == 0x38);
+  constexpr uint32_t kQuery = 3, kCountsAll = 0xB;
+  constexpr uint64_t kWhole = 0x4, kIncomplete = 0x10;
+  if (!data) return kEinval;
+  if (!space::copy_in(&s, data, sizeof s)) return kEfault;
+  if (s.operation != kQuery) return kEnotsup;
+  FileInfo info;
+  if (const int error = file_info(file, &info)) return error;
+  if ((info.mode & kModeType) != kModeDirectory) return kEnotdir;
+  s.flags = kWhole | (volumes::measure_tree(file.host, &s.entries, &s.bytes) ? 0 : kIncomplete);
+  s.attributes = kCountsAll;
+  s.inode = info.inode;
+  s.cloned = s.purgeable = 0;
+  return space::copy_out(data, &s, sizeof s) ? 0 : kEfault;
+}
+
 // fsctl(path, request, data, options) once the path is known.
-Result volume_control(const std::string& guest, uint32_t request, uint64_t data) {
+Result volume_control(const path::Resolved& file, uint32_t request, uint64_t data) {
+  const std::string& guest = file.guest;
+  if (request == 0xC1104A71) return {directory_statistics(file, data)};
   if (request == 0x40024A6C) {  // APFSIOC_GET_VOLUME_ROLE
     const uint16_t role = volumes::of(guest).role;
     return {space::copy_out(data, &role, sizeof role) ? 0 : kEfault};
@@ -1507,9 +1534,9 @@ bool call(int number, const uint64_t* a, Result* result) {
     case B_fcntl: case B_fcntl_nocancel: return done(control(a[0], w1, a[2]));
     case B_ioctl: return done(device_control(a[0], w1, a[2]));
     case B_fsctl: return done(on_path({a[0], kCurrentDirectory, !(a[3] & 1)}, [&](const path::Resolved& r) {
-      return volume_control(r.guest, w1, a[2]);
+      return volume_control(r, w1, a[2]);
     }));
-    case B_ffsctl: return done(on_open(a[0], [&](const path::Resolved& r) { return volume_control(r.guest, w1, a[2]); }));
+    case B_ffsctl: return done(on_open(a[0], [&](const path::Resolved& r) { return volume_control(r, w1, a[2]); }));
     case B_flock: return done({lock_whole(a[0], w1)});
     case B_fsync: case B_fsync_nocancel: case B_fdatasync: {
       const FileRef file = file_of(a[0]);

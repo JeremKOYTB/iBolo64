@@ -7,6 +7,8 @@
 #include <windows.h>
 
 #include <cstring>
+#include <unordered_set>
+#include <vector>
 
 #include "ikernel/path.h"
 
@@ -59,6 +61,51 @@ Space space_of(const Volume& volume) {
   // The volumes share one host disk. What is used on it counts once, on the data volume.
   if (&volume == &kVolumes[0]) free = total;
   return {total.QuadPart, free.QuadPart, available.QuadPart};
+}
+
+bool measure_tree(const std::wstring& top, uint64_t* entries, uint64_t* bytes) {
+  std::vector<std::wstring> left{top};
+  std::unordered_set<int64_t> seen;
+  std::vector<uint64_t> buffer(8192);
+  bool complete = true;
+  *entries = *bytes = 0;
+  while (!left.empty()) {
+    const std::wstring place = std::move(left.back());
+    left.pop_back();
+    const HANDLE directory = CreateFileW(place.c_str(), FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                         nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    if (directory == INVALID_HANDLE_VALUE) {
+      complete = false;
+      continue;
+    }
+    while (GetFileInformationByHandleEx(directory, FileIdBothDirectoryInfo, buffer.data(), static_cast<DWORD>(buffer.size() * 8))) {
+      const auto* at = reinterpret_cast<const uint8_t*>(buffer.data());
+      for (;;) {
+        const auto& entry = *reinterpret_cast<const FILE_ID_BOTH_DIR_INFO*>(at);
+        const std::wstring name(entry.FileName, entry.FileNameLength / sizeof(wchar_t));
+        if (name != L"." && name != L"..") {
+          ++*entries;
+          if (seen.insert(entry.FileId.QuadPart).second) *bytes += entry.AllocationSize.QuadPart;
+          if ((entry.FileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !(entry.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
+            left.push_back(place + L"\\" + name);
+        }
+        if (!entry.NextEntryOffset) break;
+        at += entry.NextEntryOffset;
+      }
+    }
+    if (GetLastError() != ERROR_NO_MORE_FILES) complete = false;
+    CloseHandle(directory);
+  }
+  return complete;
+}
+
+uint64_t used_by(const Volume& volume) {
+  const Space s = space_of(volume);
+  if (&volume == &kVolumes[0] || &volume == &of("/private/var")) return s.total - s.free;
+  path::Resolved root;
+  uint64_t entries = 0, bytes = 0;
+  if (type_number(volume) == kTypeApfs && !path::resolve(volume.on, true, &root)) measure_tree(root.host, &entries, &bytes);
+  return bytes;
 }
 
 void fill_statfs(const Volume& volume, uint8_t out[kStatfsSize]) {

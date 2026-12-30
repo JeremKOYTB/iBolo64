@@ -328,8 +328,12 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
     case WM_LBUTTONUP:
       if (!g_finger_down) return 0;
       g_finger_down = false;
-      if (g_pinch.on) end_pinch();
-      else touch_at(window, kUp, l);
+      if (g_pinch.on) {
+        end_pinch();
+      } else {
+        if (g_moved) touch_at(window, kMove, l);  // apps do not draw to where a finger is lifted
+        touch_at(window, kUp, l);
+      }
       ReleaseCapture();
       return 0;
     case WM_RBUTTONUP: go_home(); return 0;

@@ -322,7 +322,68 @@ _start: // Clean up after an earlier run; errors do not matter.
         cmp     x10, #12
         b.ne    fail
 
-        check   #15                     // a directory with a file in it stays: ENOTEMPTY
+        check   #23                     // pipe2: O_NONBLOCK and O_CLOEXEC hold, other flags are EINVAL
+        mov     x0, #0
+        mov     x1, #1
+        call    #148
+        expect_error #22
+        mov     x0, #0
+        mov     x1, #0x1000000
+        add     x1, x1, #4
+        call    #148
+        b.cs    fail
+        mov     x20, x0
+        mov     x21, x1
+        addr    x1, buffer
+        mov     x2, #1
+        call    #3                      // nothing to read: EAGAIN
+        expect_error #35
+        mov     x0, x20
+        mov     x1, #1
+        call    #92                     // F_GETFD
+        b.cs    fail
+        cmp     x0, #1
+        b.ne    fail
+        mov     x0, x20
+        call    #6
+        mov     x0, x21
+        call    #6
+
+        check   #24                     // what a directory holds; other operations are ENOTSUP
+        addr    x2, statistics
+        mov     w9, #1
+        str     w9, [x2]
+        addr    x0, dir
+        ldr     x1, =0xC1104A71
+        mov     x3, #0
+        call    #242                    // fsctl
+        expect_error #45
+        addr    x2, statistics
+        mov     w9, #3
+        str     w9, [x2]
+        addr    x0, dir
+        ldr     x1, =0xC1104A71
+        mov     x3, #0
+        call    #242
+        b.cs    fail
+        addr    x9, statistics
+        ldr     x10, [x9, #0x38]        // the one file in it
+        cmp     x10, #1
+        b.ne    fail
+        ldr     x10, [x9, #0x8]
+        cmp     x10, #4
+        b.ne    fail
+        ldr     x10, [x9, #0x40]
+        cbz     x10, fail
+        ldr     x20, [x9, #0x20]
+        addr    x0, dir
+        addr    x1, buffer
+        call    #338
+        b.cs    fail
+        addr    x9, buffer
+        ldr     x10, [x9, #8]           // st_ino
+        cmp     x10, x20
+        b.ne    fail
         addr    x0, dir
         call    #137
         expect_error #66
@@ -357,6 +418,8 @@ child:  check   #101
         mov     x19, #0
         b       fail
 
+        .ltorg
+
         .data
 text:   .ascii  "hello files\n"
 dir:    .asciz  "/test:dir"             // ':' is not allowed in a Windows name
@@ -371,3 +434,5 @@ below_file:
         .asciz  "/test:dir/inner/x"
         .balign 16
 buffer: .space  160
+statistics:
+        .space  272

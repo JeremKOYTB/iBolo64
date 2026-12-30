@@ -37,7 +37,7 @@ namespace proc = idroid::proc;
 constexpr int kEnoent = 2, kEbadf = 9, kEfault = 14, kEexist = 17, kEinval = 22, kEnotty = 25, kEpipe = 32,
               kEnotsock = 38, kEdestaddrreq = 39, kEmsgsize = 40, kEnoprotoopt = 42, kEnotsup = 45, kEafnosupport = 47,
               kEaddrinuse = 48, kEnetunreach = 51, kEnotconn = 57;
-constexpr uint32_t kNonBlock = 4;
+constexpr uint32_t kNonBlock = 4, kCloseOnExec = 0x1000000, kCloseOnFork = 0x8000000;
 constexpr size_t kLocalPath = 104, kMaxAddress = 128;
 constexpr uint32_t kMostBytes = 16 << 20;  // of one call
 
@@ -109,13 +109,19 @@ Result make(const uint64_t* a) {
   return files::install(file_for(id, 2), false);
 }
 
-Result make_two(bool pipe, int domain, int type, uint64_t fds_at) {
+Result make_two(bool pipe, int domain, int type, uint64_t fds_at, uint32_t flags = 0) {
   uint32_t ids[2];
   if (const int error = channels::make_pair(domain, type, pipe, ids)) return {error};
   FileRef a = file_for(ids[0], pipe ? 0 : 2), b = file_for(ids[1], pipe ? 1 : 2);
-  const Result first = files::install(std::move(a), false);
+  if (flags & kNonBlock)
+    for (const uint32_t id : ids) {
+      channels::Options o = channels::options(id);
+      o.nonblocking = true;
+      channels::set_options(id, o);
+    }
+  const Result first = files::install(std::move(a), flags & kCloseOnExec);
   if (first.error) return first;
-  const Result second = files::install(std::move(b), false);
+  const Result second = files::install(std::move(b), flags & kCloseOnExec);
   if (second.error) {
     files::close_file(first.value);
     return second;
@@ -710,6 +716,12 @@ bool socket_call(int number, const uint64_t* a, Result* result) {
 bool call(int number, const uint64_t* a, Result* result) {
   switch (number) {
     case B_pipe: *result = make_two(true, channels::kLocal, channels::kStream, 0); return true;
+    case B_pipe2: {
+      const auto flags = static_cast<uint32_t>(a[1]);
+      *result = flags & ~(kNonBlock | kCloseOnExec | kCloseOnFork) ? Result{kEinval}
+                : make_two(true, channels::kLocal, channels::kStream, 0, flags);
+      return true;
+    }
     case B_socket: *result = make(a); return true;
     case B_socketpair: *result = make_two(false, static_cast<int>(a[0]), static_cast<int>(a[1]), a[3]); return true;
     case B_socket_delegate: *result = make(a); return true;

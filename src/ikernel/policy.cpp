@@ -120,6 +120,14 @@ int consume_extension(const uint64_t* a) {
   return 0;
 }
 
+// LaunchServices keeps its store from the sandboxed that have a container. In lsd it asks for each
+// client, in the clients once for themselves. A daemon's container is not to count: without the
+// store pkd finds no extensions by name.
+bool hides_container(int32_t pid, const std::string& container) {
+  if (container.find("/Containers/Data/InternalDaemon/") == std::string::npos) return false;
+  return !pid || pid == proc::self_pid() || proc::path_of_pid(proc::self_pid()) == "/usr/libexec/lsd";
+}
+
 int sandbox_call(uint32_t number, uint64_t arguments) {
   uint64_t a[7] = {};
   constexpr uint32_t kCounts[] = {0, 0, 3, 0, 4, 7, 3, 1};
@@ -134,8 +142,9 @@ int sandbox_call(uint32_t number, uint64_t arguments) {
       return give(a[0], answer) ? 0 : kEfault;
     }
     case 4: {  // {pid, pid version, buffer, size}: the container's path
-      const std::string container = proc::container_of_pid(static_cast<int32_t>(a[0]));
-      if (container.empty()) return kEnotsup;
+      const int32_t pid = static_cast<int32_t>(a[0]);
+      const std::string container = proc::container_of_pid(pid);
+      if (container.empty() || hides_container(pid, container)) return kEnotsup;
       if (a[3] <= container.size()) return kEnomem;
       return space::copy_out(a[2], container.c_str(), container.size() + 1) ? 0 : kEfault;
     }

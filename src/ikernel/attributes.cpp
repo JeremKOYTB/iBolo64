@@ -160,7 +160,7 @@ void pack_volume(Packer& p, uint32_t set, const volumes::Volume& volume) {
       }
       case 0x80000: case 0x200000: case 0x400000: p.put32(0); break;
       case 0x100000: p.put_text(volume.type); break;
-      case 0x800000: p.put64(space.total - space.free); break;
+      case 0x800000: p.put64(volumes::used_by(volume)); break;
       case 0x10000000: case 0x20000000: p.put64(0); break;
       case 0x40000000: {
         const uint32_t sets[10] = {kKnownCommon, kKnownVolume, kKnownDirectory, kKnownFile, 0,

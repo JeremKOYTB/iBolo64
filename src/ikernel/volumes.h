@@ -30,6 +30,11 @@ struct Space {
   uint64_t total, free, available;  // bytes
 };
 Space space_of(const Volume& volume);
+// What a directory of the host holds: the entries below it and the bytes they take, a file with
+// several names only once. False when a part could not be read.
+bool measure_tree(const std::wstring& top, uint64_t* entries, uint64_t* bytes);
+// The bytes a volume takes by itself. iOS adds up those of the system's volumes.
+uint64_t used_by(const Volume& volume);
 
 // Darwin's struct statfs with 64-bit inode numbers.
 inline constexpr uint32_t kStatfsSize = 2168;
