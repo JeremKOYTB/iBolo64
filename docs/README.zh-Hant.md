@@ -157,4 +157,4 @@ powershell -ExecutionPolicy Bypass -File scripts\build-all.ps1
 
 依據 GPL 第 7(e) 條，本專案的授權不授予 iBolo64 名稱和圖示的商標使用權。
 
-本專案與 Apple、Microsoft 均無關聯，不包含 Apple 的程式碼、韌體或 iOS 系統。
+本專案與 Apple、Microsoft 均無關聯，不包含 iOS 系統、韌體和 Apple 的閉源程式碼。

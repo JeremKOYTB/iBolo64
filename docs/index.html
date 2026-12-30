@@ -148,6 +148,7 @@ code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;overflow-wra
         <p class="lead" data-t="lead">不使用虚拟机。每个 iOS 进程对应一个 Windows 进程，可在任务管理器中查看。</p>
         <div class="actions">
           <a class="button main" id="get" data-t="get">下载</a>
+          <a class="button" id="star">★ Star</a>
           <a class="button" href="#start" data-t="start">开始使用</a>
         </div>
       </div>
@@ -191,8 +192,8 @@ code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;overflow-wra
       <h3>iBolo64</h3>
       <ol>
         <li><b data-t="apps">应用和 iOS</b><span data-t="appsHere">同样的 arm64 程序</span></li>
-        <li class="own"><b>ikernel</b><span data-t="ikernel">代替 XNU 应答系统调用</span></li>
         <li class="own"><b>JIT</b><span data-t="jit">将 arm64 指令转译为 x86-64，并保存结果供下次使用</span></li>
+        <li class="own"><b>ikernel</b><span data-t="ikernel">代替 XNU 应答系统调用</span></li>
         <li><b data-t="windows">Windows 和 x64 处理器</b><span data-t="windowsText">普通进程，没有虚拟机</span></li>
       </ol>
     </div>
@@ -252,11 +253,11 @@ code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;overflow-wra
 
 <section class="band" id="faq"><div class="wrap">
   <h2 data-t="faq">常见问题</h2>
-  <details open><summary data-t="q1">与 iDroid 是什么关系？</summary><p data-t="a1">iBolo64 基于 iDroid。iDroid 在 Android 手机上运行 iOS，手机采用 arm64 处理器，无需转译指令。iBolo64 将其 ikernel 移植到 x64 Windows，并增加了指令转译。</p></details>
-  <details><summary data-t="q2">是否包含 Apple 的软件？</summary><p data-t="a2">不包含。安装程序不含固件和 iOS 系统，固件由用户自行准备。是否符合 Apple 的许可条款，请自行确认。</p></details>
+  <details open><summary data-t="q5">启动时为什么会卡顿？</summary><p data-t="a5">除显卡兼容性外，还可能是因为指令转译。首次启动 iOS、首次打开应用以及更新 iBolo64 后，需要将 arm64 指令转译为 x86-64 指令，因此会出现卡顿，属于正常现象。转译结果会保存，之后的启动会更快。</p></details>
+  <details><summary data-t="q1">与 iDroid 是什么关系？</summary><p data-t="a1">iBolo64 基于 iDroid。iDroid 在 Android 手机上运行 iOS，手机采用 arm64 处理器，无需转译指令。iBolo64 将其 ikernel 移植到 x64 Windows，并增加了指令转译。</p></details>
+  <details><summary data-t="q2">是否包含 Apple 的软件？</summary><p data-t="a2">安装程序不包含 iOS 系统、固件和 Apple 的闭源代码，固件由用户自行准备。是否符合 Apple 的许可条款，请自行确认。</p></details>
   <details><summary data-t="q3">与虚拟机有什么区别？</summary><p data-t="a3">虚拟机模拟完整的计算机，并在其中启动操作系统内核。iBolo64 不模拟计算机，也不运行 XNU；每个 iOS 进程都作为 Windows 进程运行，由 Windows 调度。</p></details>
   <details><summary data-t="q4">卸载后会保留哪些内容？</summary><p data-t="a4">保留已导入的 iOS 系统及其中的数据，默认位于用户目录下的 <code>iBolo64\instances</code>。如不再需要，可删除该文件夹。</p></details>
-  <details><summary data-t="q5">启动时为什么会卡顿？</summary><p data-t="a5">首次启动 iOS、首次打开应用以及更新 iBolo64 后，需要将 arm64 指令转译为 x86-64 指令，因此会出现卡顿，属于正常现象。转译结果会保存，之后的启动会更快。</p></details>
 </div></section>
 </main>
 
@@ -294,10 +295,10 @@ download: '下載安裝程式', source: '查看原始碼', controlAlt: 'iBolo64 
 need1: 'x64 處理器，64 位元 Windows。目前僅在 Windows 11 上完成測試。', need2: '<b>NVIDIA 顯示卡</b>。其他顯示卡可能無法正常顯示。', need3: '16 GB 記憶體，32 GB 可用的固態硬碟（SSD）空間。', need4: 'NTFS 格式的磁碟。',
 faq: '常見問題',
 q1: '與 iDroid 是什麼關係？', a1: 'iBolo64 以 iDroid 為基礎。iDroid 在 Android 手機上執行 iOS，手機採用 arm64 處理器，無需轉譯指令。iBolo64 將其 ikernel 移植到 x64 Windows，並增加了指令轉譯。',
-q2: '是否包含 Apple 的軟體？', a2: '不包含。安裝程式不含韌體和 iOS 系統，韌體由使用者自行準備。是否符合 Apple 的授權條款，請自行確認。',
+q2: '是否包含 Apple 的軟體？', a2: '安裝程式不包含 iOS 系統、韌體和 Apple 的閉源程式碼，韌體由使用者自行準備。是否符合 Apple 的授權條款，請自行確認。',
 q3: '與虛擬機器有什麼區別？', a3: '虛擬機器模擬完整的電腦，並在其中啟動作業系統核心。iBolo64 不模擬電腦，也不執行 XNU；每個 iOS 處理程序都作為 Windows 處理程序執行，由 Windows 排程。',
 q4: '解除安裝後會保留哪些內容？', a4: '保留已匯入的 iOS 系統及其中的資料，預設位於使用者資料夾下的 <code>iBolo64\\instances</code>。如不再需要，可刪除該資料夾。',
-q5: '啟動時為什麼會卡頓？', a5: '首次啟動 iOS、首次開啟應用程式以及更新 iBolo64 後，需要將 arm64 指令轉譯為 x86-64 指令，因此會出現卡頓，屬於正常現象。轉譯結果會儲存，之後的啟動會更快。',
+q5: '啟動時為什麼會卡頓？', a5: '除顯示卡相容性外，還可能是因為指令轉譯。首次啟動 iOS、首次開啟應用程式以及更新 iBolo64 後，需要將 arm64 指令轉譯為 x86-64 指令，因此會出現卡頓，屬於正常現象。轉譯結果會儲存，之後的啟動會更快。',
 licence: '以 GPL-3.0-or-later 授權發布。以 iDroid 為基礎，圖形部分使用 reims-vgpu 和 metal2vulkan，指令轉譯使用 dynarmic。',
 marks: 'iBolo64 是獨立專案，與 Apple、Microsoft 均無關聯。iPhone、iOS、Metal 和 Safari 是 Apple Inc. 的商標，Windows 是 Microsoft 的商標。頁面中的 iOS 介面和 App 畫面均為實際執行的截圖和影片，其內容歸各自的權利人所有。Firefox 影片中的條目來自維基百科，以 CC BY-SA 4.0 授權發布；彈珠影片使用開源軟體 Visual Pinball 及其內附的範例球台。',
 },
@@ -326,10 +327,10 @@ download: 'Download the installer', source: 'View the source code', controlAlt: 
 need1: 'An x64 processor and 64-bit Windows. Tested only on Windows 11 so far.', need2: 'An <b>NVIDIA graphics card</b>. Others may not display correctly.', need3: '16 GB of memory and 32 GB of free space on an SSD.', need4: 'A drive formatted with NTFS.',
 faq: 'FAQ',
 q1: 'How does it relate to iDroid?', a1: 'iBolo64 is based on iDroid. iDroid runs iOS on Android phones, whose arm64 processors need no instruction translation. iBolo64 ports the ikernel of iDroid to x64 Windows and adds a JIT that translates arm64 instructions to x86-64.',
-q2: 'Does it include software from Apple?', a2: 'No. The installer contains neither firmware nor iOS. You provide the firmware yourself. Please check whether your use complies with Apple’s license terms.',
+q2: 'Does it include software from Apple?', a2: 'The installer contains no iOS system, no firmware and no closed-source code from Apple. You provide the firmware yourself. Please check whether your use complies with Apple’s license terms.',
 q3: 'How is it different from a virtual machine?', a3: 'A virtual machine emulates a complete computer and boots an operating system kernel in it. iBolo64 emulates no computer and does not run XNU. Each iOS process runs as a Windows process, scheduled by Windows.',
 q4: 'What is kept after uninstalling?', a4: 'The imported iOS systems and their data, by default in <code>iBolo64\\instances</code> in your user folder. Delete that folder if you no longer need them.',
-q5: 'Why does it stutter while starting?', a5: 'The first start of iOS, the first opening of an app and the first start after an update of iBolo64 stutter because arm64 instructions have to be translated to x86-64. This is normal. The translations are saved, so later starts are faster.',
+q5: 'Why does it stutter while starting?', a5: 'Besides graphics card compatibility, the cause may be instruction translation. The first start of iOS, the first opening of an app and the first start after an update of iBolo64 stutter because arm64 instructions have to be translated to x86-64. This is normal. The translations are saved, so later starts are faster.',
 licence: 'Released under GPL-3.0-or-later. Based on iDroid, with reims-vgpu and metal2vulkan for graphics and dynarmic for instruction translation.',
 marks: 'iBolo64 is an independent project, not affiliated with Apple or Microsoft. iPhone, iOS, Metal and Safari are trademarks of Apple Inc. Windows is a trademark of Microsoft. The iOS interface and apps on this page are real screenshots and recordings; their content belongs to its respective owners. The article in the Firefox video is from Wikipedia, released under CC BY-SA 4.0. The pinball video shows the open-source program Visual Pinball and its example table.',
 },
@@ -358,10 +359,10 @@ download: 'インストーラーをダウンロード', source: 'ソースコー
 need1: 'x64 プロセッサと 64 ビット版 Windows。現在、動作を確認しているのは Windows 11 のみです。', need2: '<b>NVIDIA の GPU</b>。ほかの GPU では正しく表示されない場合があります。', need3: '16 GB のメモリと、SSD に 32 GB の空き容量。', need4: 'NTFS 形式のドライブ。',
 faq: 'よくある質問',
 q1: 'iDroid との関係は？', a1: 'iBolo64 は iDroid をもとにしています。iDroid は Android スマートフォンで iOS を実行します。スマートフォンは arm64 プロセッサのため、命令の変換は不要です。iBolo64 はその ikernel を x64 Windows に移植し、命令の変換を加えました。',
-q2: 'Apple のソフトウェアは含まれますか？', a2: '含まれません。インストーラーにファームウェアと iOS は含まれず、ファームウェアは利用者が用意します。Apple の使用許諾条件に適合するかどうかは、ご自身でご確認ください。',
+q2: 'Apple のソフトウェアは含まれますか？', a2: 'インストーラーに iOS、ファームウェア、Apple の非公開ソースコードは含まれません。ファームウェアは利用者が用意します。Apple の使用許諾条件に適合するかどうかは、ご自身でご確認ください。',
 q3: '仮想マシンとの違いは？', a3: '仮想マシンはコンピューター全体をエミュレートし、その中で OS のカーネルを起動します。iBolo64 はコンピューターをエミュレートせず、XNU も実行しません。iOS の各プロセスは Windows のプロセスとして動作し、Windows がスケジュールします。',
 q4: 'アンインストール後に残るものは？', a4: 'インポートした iOS システムとそのデータが残ります。既定の場所はユーザーフォルダーの <code>iBolo64\\instances</code> です。不要な場合は、このフォルダーを削除してください。',
-q5: '起動時に動作が重くなるのはなぜですか？', a5: 'iOS の初回起動時、アプリを初めて開くとき、iBolo64 の更新後は、arm64 命令を x86-64 命令に変換する必要があるため、動作が重くなります。これは正常な動作です。変換結果は保存されるため、次回以降の起動は速くなります。',
+q5: '起動時に動作が重くなるのはなぜですか？', a5: 'グラフィックスカードの互換性のほか、命令の変換が原因の場合もあります。iOS の初回起動時、アプリを初めて開くとき、iBolo64 の更新後は、arm64 命令を x86-64 命令に変換する必要があるため、動作が重くなります。これは正常な動作です。変換結果は保存されるため、次回以降の起動は速くなります。',
 licence: 'GPL-3.0-or-later で公開。iDroid をもとに、描画には reims-vgpu と metal2vulkan、命令の変換には dynarmic を使用しています。',
 marks: 'iBolo64 は独立したプロジェクトであり、Apple および Microsoft とは関係ありません。iPhone、iOS、Metal、Safari は Apple Inc. の商標、Windows は Microsoft の商標です。このページの iOS とアプリの画面は実際に動作しているスクリーンショットと動画で、その内容の権利は各権利者に帰属します。Firefox の動画の記事はウィキペディアのもので、CC BY-SA 4.0 で公開されています。ピンボールの動画では、オープンソースの Visual Pinball と付属のサンプル台を使用しています。',
 },
@@ -390,10 +391,10 @@ download: '설치 프로그램 다운로드', source: '소스 코드 보기', co
 need1: 'x64 프로세서와 64비트 Windows. 현재 Windows 11에서만 테스트했습니다.', need2: '<b>NVIDIA 그래픽 카드</b>. 다른 그래픽 카드에서는 화면이 올바르게 표시되지 않을 수 있습니다.', need3: '16GB 메모리와 SSD 여유 공간 32GB.', need4: 'NTFS 형식의 드라이브.',
 faq: '자주 묻는 질문',
 q1: 'iDroid와는 어떤 관계인가요?', a1: 'iBolo64는 iDroid를 기반으로 합니다. iDroid는 Android 휴대폰에서 iOS를 실행하며, 휴대폰은 arm64 프로세서를 사용하므로 명령어를 변환할 필요가 없습니다. iBolo64는 iDroid의 ikernel을 x64 Windows로 이식하고 명령어 변환을 추가했습니다.',
-q2: 'Apple 소프트웨어가 포함되어 있나요?', a2: '아니요. 설치 프로그램에는 펌웨어와 iOS가 포함되어 있지 않으며, 펌웨어는 사용자가 직접 준비해야 합니다. Apple의 사용권 조건에 부합하는지는 직접 확인하십시오.',
+q2: 'Apple 소프트웨어가 포함되어 있나요?', a2: '설치 프로그램에는 iOS, 펌웨어 및 Apple의 비공개 소스 코드가 포함되어 있지 않으며, 펌웨어는 사용자가 직접 준비해야 합니다. Apple의 사용권 조건에 부합하는지는 직접 확인하십시오.',
 q3: '가상 머신과는 무엇이 다른가요?', a3: '가상 머신은 컴퓨터 전체를 에뮬레이션하고 그 안에서 운영 체제 커널을 부팅합니다. iBolo64는 컴퓨터를 에뮬레이션하지 않고 XNU도 실행하지 않습니다. 각 iOS 프로세스는 Windows 프로세스로 실행되며 Windows가 스케줄링합니다.',
 q4: '제거한 후에는 무엇이 남나요?', a4: '가져온 iOS 시스템과 데이터가 남으며, 기본 위치는 사용자 폴더의 <code>iBolo64\\instances</code>입니다. 더 이상 필요하지 않으면 이 폴더를 삭제하십시오.',
-q5: '시작할 때 왜 버벅거리나요?', a5: 'iOS를 처음 시작할 때, 앱을 처음 열 때, iBolo64를 업데이트한 후에는 arm64 명령어를 x86-64 명령어로 변환해야 하므로 버벅거릴 수 있습니다. 이는 정상적인 현상입니다. 변환 결과는 저장되므로 이후에는 더 빠르게 시작됩니다.',
+q5: '시작할 때 왜 버벅거리나요?', a5: '그래픽 카드 호환성 외에 명령어 변환도 원인일 수 있습니다. iOS를 처음 시작할 때, 앱을 처음 열 때, iBolo64를 업데이트한 후에는 arm64 명령어를 x86-64 명령어로 변환해야 하므로 버벅거릴 수 있습니다. 이는 정상적인 현상입니다. 변환 결과는 저장되므로 이후에는 더 빠르게 시작됩니다.',
 licence: 'GPL-3.0-or-later로 배포됩니다. iDroid를 기반으로 하며, 그래픽에는 reims-vgpu와 metal2vulkan을, 명령어 변환에는 dynarmic을 사용합니다.',
 marks: 'iBolo64는 독립 프로젝트이며 Apple 및 Microsoft와 관련이 없습니다. iPhone, iOS, Metal, Safari는 Apple Inc.의 상표이고 Windows는 Microsoft의 상표입니다. 이 페이지의 iOS 화면과 앱 화면은 실제 실행 중에 촬영한 스크린샷과 동영상이며, 그 내용의 권리는 각 권리자에게 있습니다. Firefox 동영상의 문서는 위키백과에서 가져온 것으로 CC BY-SA 4.0에 따라 배포됩니다. 핀볼 동영상에는 오픈 소스 프로그램 Visual Pinball과 함께 제공되는 예제 테이블을 사용했습니다.',
 },
@@ -440,7 +441,7 @@ picker.addEventListener('change', () => {
 const repository = 'https://github.com/git9976/iBolo64';
 if (repository) {
   document.getElementById('download').href = document.getElementById('get').href = repository + '/releases/latest/download/iBolo64-setup.exe';
-  document.getElementById('source').href = document.getElementById('github').href = repository;
+  document.getElementById('source').href = document.getElementById('star').href = document.getElementById('github').href = repository;
   document.getElementById('links').hidden = document.getElementById('github').hidden = false;
 }
 </script>

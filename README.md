@@ -157,4 +157,4 @@ The other components, exact versions, source addresses and license texts are in 
 
 As section 7(e) of the GPL allows, the license grants no rights under trademark law to the iBolo64 name and icon.
 
-This project is not affiliated with Apple or Microsoft. It contains no code or firmware from Apple and no iOS system.
+This project is not affiliated with Apple or Microsoft. It contains no iOS system, no firmware and no closed-source code from Apple.
