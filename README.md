@@ -22,17 +22,15 @@ It currently reaches the Home Screen of iOS 27.2.1 and supports mouse and keyboa
 ### Requirements
 
 - An x64 processor and 64-bit Windows. Tested only on Windows 11 so far.
-- An NVIDIA graphics card. Others may not display correctly.
+- An NVIDIA graphics card. Others have not been tested.
 - 16 GB of memory, and 32 GB of free space on an SSD formatted with NTFS.
 
 ### Steps
 
 1. Download `iBolo64-setup.exe` from [Releases](https://github.com/git9976/iBolo64/releases/latest), or [build it yourself](#building-and-packaging), and run it. It installs for the current user, without administrator rights.
 2. Open iBolo64 and drop the full IPSW of the [**firmware this app supports**](https://github.com/git9976/iBolo64/releases/latest) on the control window. You need to provide the IPSW yourself. Importing needs a network connection and at least 22 GB of free disk space.
-3. Click "Start" in the control window. iOS opens in a window of its own.
-4. When the Home Screen appears for the first time, wait a few minutes, then click "Restart" in the control window.
-
-Importing and the first start take about 5 minutes each. The first start of iOS and the first opening of an app stutter because instructions have to be translated. This is normal.
+3. Click "Start" in the control window. iOS opens in a window of its own. Importing takes about 5 minutes, and the first start takes about another 5 minutes to reach the Home Screen. Please be patient.
+4. **Wait for compilation.** iOS and its apps are built for ARM and have to be translated into x86 instructions to run. When the Home Screen first appears, CPU usage may be high, the wallpaper may be black, apps may load slowly and the system may stutter. The translations are kept, so unless there are other compatibility issues, it usually becomes smooth after about **15 minutes** of use.
 
 ## Usage
 

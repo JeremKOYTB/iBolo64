@@ -83,7 +83,7 @@ nav select{font:inherit;font-size:15px;color:inherit;padding:5px 8px;border:2px 
 .needs{padding-left:1.2em;margin-top:8px}
 .needs li::marker{color:var(--leaf)}
 .needs+h3{margin-top:28px}
-.needs b,li a b{padding:2px 7px;border-radius:6px;background:var(--sun);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.needs b,[data-t="step4"] b:first-child{padding:2px 7px;border-radius:6px;background:var(--sun);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 
 details{border-bottom:1px solid #dccfae}
 summary{padding-block:16px;font-size:19px;font-weight:700;cursor:pointer}
@@ -218,7 +218,7 @@ code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;overflow-wra
     <h3 data-t="needs">电脑要求</h3>
     <ul class="needs">
       <li data-t="need1">x64 处理器，64 位 Windows。目前仅在 Windows 11 上完成测试。</li>
-      <li data-t="need2"><b>NVIDIA 显卡</b>。其他显卡可能无法正常显示。</li>
+      <li data-t="need2"><b>NVIDIA 显卡</b>。其他显卡未经测试。</li>
       <li data-t="need3">16 GB 内存，32 GB 可用的固态硬盘（SSD）空间。</li>
       <li data-t="need4">NTFS 格式的磁盘。</li>
     </ul>
@@ -226,8 +226,8 @@ code{font-family:"Cascadia Mono",Consolas,monospace;font-size:.92em;overflow-wra
     <ol class="steps">
       <li data-t="step1"><b>安装 iBolo64。</b>仅为当前用户安装，无需管理员权限。</li>
       <li data-t="step2"><b>导入固件。</b>自行准备<a href="https://github.com/git9976/iBolo64/releases/latest"><b>本程序支持的固件</b></a>（完整 IPSW），拖放到控制窗口。需要联网和约 22 GB 空闲空间。</li>
-      <li data-t="step3"><b>启动系统。</b>在控制窗口中点击“启动系统”，iOS 会在单独的窗口中显示。导入和首次启动较为耗时，各需约 5 分钟。首次启动 iOS 和首次打开应用时需要转译指令，会导致卡顿，属于正常现象。</li>
-      <li data-t="step4"><b>重启一次。</b>首次进入主屏幕后，请等待几分钟，然后在控制窗口中点击“重启”。</li>
+      <li data-t="step3"><b>启动系统。</b>在控制窗口中点击“启动系统”，iOS 会在单独的窗口中显示。导入约需 5 分钟，首次启动到进入主屏幕也需约 5 分钟，请耐心等待。</li>
+      <li data-t="step4"><b>等待编译</b>。iOS 及其应用采用 ARM 架构，需要转译为 x86 指令才能运行。因此首次进入主屏幕时，可能出现 CPU 占用高、壁纸变黑、应用加载缓慢和卡顿。转译结果会保留，如果没有其他兼容性问题，通常使用约 <b>15 分钟</b>后会变得流畅。</li>
     </ol>
     <div class="actions" id="links" hidden>
       <a class="button main" id="download" data-t="download">下载安装程序</a>
@@ -288,11 +288,11 @@ share: '共享資料夾', shareText: 'iOS「檔案」App 與電腦存取同一�
 cli: '命令列控制', cliText: '可透過命令啟動和關閉 iOS、安裝 App、截圖和更改設定。',
 step1: '<b>安裝 iBolo64。</b>僅為目前的使用者安裝，無需系統管理員權限。',
 step2: '<b>匯入韌體。</b>自行準備<a href="https://github.com/git9976/iBolo64/releases/latest"><b>本程式支援的韌體</b></a>（完整 IPSW），拖放到控制視窗。需要網路連線和約 22 GB 可用空間。',
-step3: '<b>啟動系統。</b>在控制視窗中按一下「啟動系統」，iOS 會在單獨的視窗中顯示。匯入和首次啟動較為耗時，各需約 5 分鐘。首次啟動 iOS 和首次打開 App 時需要轉譯指令，會導致卡頓，屬於正常現象。',
-step4: '<b>重新啟動一次。</b>首次進入主畫面後，請等待幾分鐘，然後在控制視窗中按一下「重新啟動」。',
+step3: '<b>啟動系統。</b>在控制視窗中按一下「啟動系統」，iOS 會在單獨的視窗中顯示。匯入約需 5 分鐘，首次啟動到進入主畫面也需約 5 分鐘，請耐心等候。',
+step4: '<b>等待編譯</b>。iOS 及其 App 採用 ARM 架構，需要轉譯為 x86 指令才能執行。因此首次進入主畫面時，可能出現 CPU 使用率高、桌布變黑、App 載入緩慢和卡頓。轉譯結果會保留，如果沒有其他相容性問題，通常使用約 <b>15 分鐘</b>後會變得流暢。',
 touch: '點按、長按、滑動', touchBy: '按一下、按住、拖曳滑鼠左鍵', scroll: '捲動頁面', scrollBy: '捲動滾輪', zoom: '兩指縮放', zoomBy: '按住左鍵並捲動滾輪，向上放大，向下縮小', home: '返回主畫面', homeBy: '按一下右鍵，或按 Esc', open: '查看已打開的 App', openBy: '按一下滾輪，或按 F8', lock: '鎖定或點亮螢幕', volume: '音量鍵', copy: '拷貝、貼上', copyBy: 'Ctrl+C、Ctrl+V，可與 Windows 互相複製文字',
 download: '下載安裝程式', source: '查看原始碼', controlAlt: 'iBolo64 的控制視窗：重新啟動、關機、安裝 IPA、共享資料夾、截圖，以及相機、麥克風和聲音的開關',
-need1: 'x64 處理器，64 位元 Windows。目前僅在 Windows 11 上完成測試。', need2: '<b>NVIDIA 顯示卡</b>。其他顯示卡可能無法正常顯示。', need3: '16 GB 記憶體，32 GB 可用的固態硬碟（SSD）空間。', need4: 'NTFS 格式的磁碟。',
+need1: 'x64 處理器，64 位元 Windows。目前僅在 Windows 11 上完成測試。', need2: '<b>NVIDIA 顯示卡</b>。其他顯示卡未經測試。', need3: '16 GB 記憶體，32 GB 可用的固態硬碟（SSD）空間。', need4: 'NTFS 格式的磁碟。',
 faq: '常見問題',
 q1: '與 iDroid 是什麼關係？', a1: 'iBolo64 以 iDroid 為基礎。iDroid 在 Android 手機上執行 iOS，手機採用 arm64 處理器，無需轉譯指令。iBolo64 將其 ikernel 移植到 x64 Windows，並增加了指令轉譯。',
 q2: '是否包含 Apple 的軟體？', a2: '安裝程式不包含 iOS 系統、韌體和 Apple 的閉源程式碼，韌體由使用者自行準備。是否符合 Apple 的授權條款，請自行確認。',
@@ -320,11 +320,11 @@ share: 'Shared folder', shareText: 'The Files app in iOS and the PC use the same
 cli: 'Command line', cliText: 'Start and shut down iOS, install apps, take screenshots, and change settings with commands.',
 step1: '<b>Install iBolo64.</b> It installs for the current user, without administrator rights.',
 step2: '<b>Import the firmware.</b> Provide your own full IPSW of the <a href="https://github.com/git9976/iBolo64/releases/latest"><b>firmware this app supports</b></a> and drop it on the control window. This needs a network connection and about 22 GB of free space.',
-step3: '<b>Start the system.</b> Click “Start” in the control window. iOS opens in a window of its own. Importing and the first start take about 5 minutes each. The first start of iOS and the first opening of an app stutter because instructions have to be translated. This is normal.',
-step4: '<b>Restart once.</b> When the Home Screen appears for the first time, wait a few minutes, then click “Restart” in the control window.',
+step3: '<b>Start the system.</b> Click “Start” in the control window. iOS opens in a window of its own. Importing takes about 5 minutes, and the first start takes about another 5 minutes to reach the Home Screen. Please be patient.',
+step4: '<b>Wait for compilation.</b> iOS and its apps are built for ARM and have to be translated into x86 instructions to run. When the Home Screen first appears, CPU usage may be high, the wallpaper may be black, apps may load slowly and the system may stutter. The translations are kept, so unless there are other compatibility issues, it usually becomes smooth after about <b>15 minutes</b> of use.',
 touch: 'Tap, touch and hold, swipe', touchBy: 'Click, hold or drag with the left button', scroll: 'Scroll a page', scrollBy: 'Turn the wheel', zoom: 'Pinch to zoom', zoomBy: 'Hold the left button and turn the wheel: up to zoom in, down to zoom out', home: 'Go to the Home Screen', homeBy: 'Right-click, or press Esc', open: 'Show the open apps', openBy: 'Click the wheel, or press F8', lock: 'Lock or wake the screen', volume: 'Volume buttons', copy: 'Copy and paste', copyBy: 'Ctrl+C, Ctrl+V; text can be copied between iOS and Windows',
 download: 'Download the installer', source: 'View the source code', controlAlt: 'The iBolo64 control window: restart, shut down, install an IPA, shared folder, screenshot, and switches for camera, microphone and sound',
-need1: 'An x64 processor and 64-bit Windows. Tested only on Windows 11 so far.', need2: 'An <b>NVIDIA graphics card</b>. Others may not display correctly.', need3: '16 GB of memory and 32 GB of free space on an SSD.', need4: 'A drive formatted with NTFS.',
+need1: 'An x64 processor and 64-bit Windows. Tested only on Windows 11 so far.', need2: 'An <b>NVIDIA graphics card</b>. Others have not been tested.', need3: '16 GB of memory and 32 GB of free space on an SSD.', need4: 'A drive formatted with NTFS.',
 faq: 'FAQ',
 q1: 'How does it relate to iDroid?', a1: 'iBolo64 is based on iDroid. iDroid runs iOS on Android phones, whose arm64 processors need no instruction translation. iBolo64 ports the ikernel of iDroid to x64 Windows and adds a JIT that translates arm64 instructions to x86-64.',
 q2: 'Does it include software from Apple?', a2: 'The installer contains no iOS system, no firmware and no closed-source code from Apple. You provide the firmware yourself. Please check whether your use complies with Apple’s license terms.',
@@ -352,11 +352,11 @@ share: '共有フォルダー', shareText: 'iOS の「ファイル」アプリ�
 cli: 'コマンドライン', cliText: 'コマンドで iOS の起動と終了、アプリのインストール、スクリーンショットの撮影、設定の変更ができます。',
 step1: '<b>iBolo64 をインストールします。</b>現在のユーザー用にインストールされ、管理者権限は不要です。',
 step2: '<b>ファームウェアをインポートします。</b><a href="https://github.com/git9976/iBolo64/releases/latest"><b>対応ファームウェア</b></a>の完全な IPSW を用意し、コントロールウィンドウにドロップします。ネットワーク接続と約 22 GB の空き容量が必要です。',
-step3: '<b>システムを起動します。</b>コントロールウィンドウで「起動」をクリックすると、iOS が別のウィンドウに表示されます。インポートと初回の起動には、それぞれ約 5 分かかります。iOS の初回起動時とアプリを初めて開くときは、命令の変換が必要なため動作がカクつきますが、異常ではありません。',
-step4: '<b>一度再起動します。</b>初めてホーム画面が表示されたら、数分待ってから、コントロールウィンドウで「再起動」をクリックします。',
+step3: '<b>システムを起動します。</b>コントロールウィンドウで「起動」をクリックすると、iOS が別のウィンドウに表示されます。インポートに約 5 分、初回の起動からホーム画面の表示までにも約 5 分かかります。しばらくお待ちください。',
+step4: '<b>コンパイルを待ちます</b>。iOS とそのアプリは ARM 向けに作られており、実行するには x86 の命令への変換が必要です。そのため、初めてホーム画面が表示されたときは、CPU 使用率の上昇、壁紙が黒くなる、アプリの読み込みが遅い、システムの動作がカクつくといった症状が出ることがあります。変換した結果は保存されるため、ほかに互換性の問題がなければ、通常は約 <b>15 分</b>使用すると滑らかになります。',
 touch: 'タップ、長押し、スワイプ', touchBy: 'マウスの左ボタンでクリック、長押し、ドラッグ', scroll: 'ページのスクロール', scrollBy: 'ホイールを回す', zoom: '2 本指での拡大と縮小', zoomBy: '左ボタンを押したままホイールを回す（上で拡大、下で縮小）', home: 'ホーム画面に戻る', homeBy: '右クリック、または Esc', open: '開いているアプリの表示', openBy: 'ホイールをクリック、または F8', lock: '画面のロックと点灯', volume: '音量ボタン', copy: 'コピーとペースト', copyBy: 'Ctrl+C、Ctrl+V（Windows との間で文字をコピー可能）',
 download: 'インストーラーをダウンロード', source: 'ソースコードを見る', controlAlt: 'iBolo64 のコントロールウィンドウ：再起動、終了、IPA のインストール、共有フォルダー、スクリーンショット、カメラとマイクとサウンドの切り替え',
-need1: 'x64 プロセッサと 64 ビット版 Windows。現在、動作を確認しているのは Windows 11 のみです。', need2: '<b>NVIDIA の GPU</b>。ほかの GPU では正しく表示されない場合があります。', need3: '16 GB のメモリと、SSD に 32 GB の空き容量。', need4: 'NTFS 形式のドライブ。',
+need1: 'x64 プロセッサと 64 ビット版 Windows。現在、動作を確認しているのは Windows 11 のみです。', need2: '<b>NVIDIA の GPU</b>。ほかの GPU ではテストしていません。', need3: '16 GB のメモリと、SSD に 32 GB の空き容量。', need4: 'NTFS 形式のドライブ。',
 faq: 'よくある質問',
 q1: 'iDroid との関係は？', a1: 'iBolo64 は iDroid をもとにしています。iDroid は Android スマートフォンで iOS を実行します。スマートフォンは arm64 プロセッサのため、命令の変換は不要です。iBolo64 はその ikernel を x64 Windows に移植し、命令の変換を加えました。',
 q2: 'Apple のソフトウェアは含まれますか？', a2: 'インストーラーに iOS、ファームウェア、Apple の非公開ソースコードは含まれません。ファームウェアは利用者が用意します。Apple の使用許諾条件に適合するかどうかは、ご自身でご確認ください。',
@@ -384,11 +384,11 @@ share: '공유 폴더', shareText: "iOS의 '파일' 앱과 PC가 같은 폴더�
 cli: '명령줄 제어', cliText: '명령으로 iOS를 시작 및 종료하고, 앱을 설치하고, 스크린샷을 찍고, 설정을 변경할 수 있습니다.',
 step1: '<b>iBolo64를 설치합니다.</b> 현재 사용자용으로 설치되며 관리자 권한이 필요하지 않습니다.',
 step2: '<b>펌웨어를 가져옵니다.</b> <a href="https://github.com/git9976/iBolo64/releases/latest"><b>이 앱이 지원하는 펌웨어</b></a>의 전체 IPSW를 직접 준비하여 제어 창에 끌어다 놓습니다. 네트워크 연결과 약 22GB의 여유 공간이 필요합니다.',
-step3: '<b>시스템을 시작합니다.</b> 제어 창에서 ‘시작’을 클릭하면 iOS가 별도의 창에 표시됩니다. 가져오기와 첫 시작에는 각각 약 5분이 걸립니다. iOS를 처음 시작할 때와 앱을 처음 열 때는 명령어를 변환해야 하므로 끊김이 발생하며, 이는 정상적인 현상입니다.',
-step4: '<b>한 번 재시동합니다.</b> 처음으로 홈 화면이 표시되면 몇 분 기다린 후 제어 창에서 ‘재시동’을 클릭합니다.',
+step3: '<b>시스템을 시작합니다.</b> 제어 창에서 ‘시작’을 클릭하면 iOS가 별도의 창에 표시됩니다. 가져오기에 약 5분이 걸리고, 첫 시작 후 홈 화면이 표시되기까지도 약 5분이 걸립니다. 잠시 기다려 주십시오.',
+step4: '<b>컴파일을 기다립니다.</b> iOS와 앱은 ARM용으로 만들어져 있어 실행하려면 x86 명령어로 변환해야 합니다. 따라서 처음 홈 화면이 표시될 때 CPU 사용률이 높아지거나, 배경화면이 검게 표시되거나, 앱이 느리게 로드되거나, 시스템이 끊길 수 있습니다. 변환 결과는 저장되므로 다른 호환성 문제가 없다면 보통 약 <b>15분</b> 정도 사용하면 원활해집니다.',
 touch: '탭, 길게 누르기, 스와이프', touchBy: '마우스 왼쪽 버튼으로 클릭, 길게 누르기, 드래그', scroll: '페이지 스크롤', scrollBy: '휠 돌리기', zoom: '두 손가락 확대/축소', zoomBy: '왼쪽 버튼을 누른 채 휠 돌리기(위로 확대, 아래로 축소)', home: '홈 화면으로 이동', homeBy: '오른쪽 클릭 또는 Esc', open: '열린 앱 보기', openBy: '휠 클릭 또는 F8', lock: '화면 잠금 또는 켜기', volume: '음량 버튼', copy: '복사 및 붙여넣기', copyBy: 'Ctrl+C, Ctrl+V(Windows와 텍스트를 서로 복사 가능)',
 download: '설치 프로그램 다운로드', source: '소스 코드 보기', controlAlt: 'iBolo64 제어 창: 재시동, 종료, IPA 설치, 공유 폴더, 스크린샷, 카메라와 마이크 및 소리 스위치',
-need1: 'x64 프로세서와 64비트 Windows. 현재 Windows 11에서만 테스트했습니다.', need2: '<b>NVIDIA 그래픽 카드</b>. 다른 그래픽 카드에서는 화면이 올바르게 표시되지 않을 수 있습니다.', need3: '16GB 메모리와 SSD 여유 공간 32GB.', need4: 'NTFS 형식의 드라이브.',
+need1: 'x64 프로세서와 64비트 Windows. 현재 Windows 11에서만 테스트했습니다.', need2: '<b>NVIDIA 그래픽 카드</b>. 다른 그래픽 카드에서는 테스트하지 않았습니다.', need3: '16GB 메모리와 SSD 여유 공간 32GB.', need4: 'NTFS 형식의 드라이브.',
 faq: '자주 묻는 질문',
 q1: 'iDroid와는 어떤 관계인가요?', a1: 'iBolo64는 iDroid를 기반으로 합니다. iDroid는 Android 휴대폰에서 iOS를 실행하며, 휴대폰은 arm64 프로세서를 사용하므로 명령어를 변환할 필요가 없습니다. iBolo64는 iDroid의 ikernel을 x64 Windows로 이식하고 명령어 변환을 추가했습니다.',
 q2: 'Apple 소프트웨어가 포함되어 있나요?', a2: '설치 프로그램에는 iOS, 펌웨어 및 Apple의 비공개 소스 코드가 포함되어 있지 않으며, 펌웨어는 사용자가 직접 준비해야 합니다. Apple의 사용권 조건에 부합하는지는 직접 확인하십시오.',
