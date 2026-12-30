@@ -73,6 +73,65 @@ foreach ($empty in "$base\_build\fwprep\fwprep.exe", "$base\_build\test\ikernel.
 Test-Command 'import to a taken name' 1 'of this name' @('import', "$base\x.ipsw", 'IOS')
 Test-Command 'import to no name' 1 'not a name' @('import', "$base\x.ipsw", '..\x')
 if (@(Get-ChildItem $instances).Count -ne 4) { ++$bad; 'FAILED something is left' }
+# The firmware's keys. This stand-in for fwprep opens an archive only with a key that has its name in it,
+# and gets one from "Apple" while there is a file "online".
+if ((Get-PSDrive (Split-Path -Qualifier $base).TrimEnd(':')).Free -gt 23GB) {
+  $tool = "$base\_build\fwprep\fwprep.exe"
+  Remove-Item $tool
+  Add-Type -OutputAssembly $tool -OutputType ConsoleApplication @"
+using System; using System.IO;
+static class Tool {
+  static int Main(string[] words) {
+    string work = words[Array.IndexOf(words, "-firmware") + 1], online = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "online");
+    Console.Out.NewLine = "\n";
+    Console.WriteLine("step system");
+    foreach (string name in new[] { "141-10327-223.dmg.aea", "141-09773-235.dmg.aea" }) {
+      string file = Path.Combine(work, name + ".key");
+      if (!File.Exists(file) || !File.ReadAllText(file).Contains(name)) {
+        if (!File.Exists(online)) { Console.WriteLine("error no key for " + name); return 1; }
+        File.WriteAllText(file, "-----BEGIN PRIVATE KEY----- " + name);
+      }
+      Console.WriteLine(name.Contains("10327") ? "step cryptex" : "step cache");
+    }
+    Console.WriteLine("error opened");
+    return 1;
+  }
+}
+"@
+  $names = '141-10327-223.dmg.aea', '141-09773-235.dmg.aea'
+  $keys = "$base\home\keys"
+  function Set-Keys([string]$Folder, [string]$Text) {
+    $null = New-Item -ItemType Directory -Force $Folder
+    foreach ($n in $names) { Set-Content "$Folder\$n.pem" ($Text -f $n) }
+  }
+  function Test-Kept([string]$Name, [int]$Count) {
+    $good = @($names | Where-Object { (Test-Path "$keys\$_.pem") -and (Get-Content "$keys\$_.pem" -Raw) -match "PRIVATE KEY----- $_" }).Count
+    if ($good -ne $Count) { ++$script:bad; "FAILED ${Name}: $good keys" } else { "ok $Name" }
+  }
+  $right = '-----BEGIN PRIVATE KEY----- {0}'; $other = '-----BEGIN PRIVATE KEY----- another'
+  $firmware = "$base\firmware"
+  $null = New-Item -ItemType Directory $firmware
+  Set-Content "$firmware\x.ipsw" 'x'
+  $import = @('import', "$firmware\x.ipsw", 'Keys')
+  Test-Command 'no key, no network' 1 'no key for 141-10327' $import
+  Test-Kept 'nothing kept' 0
+  Set-Keys $firmware $other
+  Test-Command 'wrong keys beside it' 1 'no key for 141-10327' $import
+  Test-Kept 'wrong ones are not kept' 0
+  Set-Content "$base\_build\fwprep\online" ''
+  Test-Command 'wrong keys, but the network' 1 'opened' $import
+  Test-Kept 'kept from the network' 2
+  Remove-Item "$base\_build\fwprep\online"
+  Test-Command 'kept keys' 1 'opened' $import
+  Remove-Item -Recurse $keys
+  Set-Keys $firmware $right
+  Test-Command 'keys beside it' 1 'opened' $import
+  Test-Kept 'kept from beside it' 2
+  Set-Keys $firmware "$right, newer"
+  Test-Command 'both' 1 'opened' $import
+  if (@(Get-ChildItem $keys | Where-Object { (Get-Content $_.FullName -Raw) -match 'newer' }).Count) { ++$bad; 'FAILED kept ones come first' } else { 'ok kept ones come first' }
+  if (Test-Path "$instances\Keys") { ++$bad; 'FAILED a failed import is left' }
+}
 # Another folder: the systems stay, or go along.
 $other = "$base\Other place"
 Test-Command 'folder' 0 '\\home\\instances$' @('folder')

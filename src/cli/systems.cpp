@@ -19,6 +19,8 @@ constexpr wchar_t kImporting[] = L"importing";  // holds the number of the proce
 constexpr wchar_t kBundle[] = L"reims-graphics.bundle";
 
 constexpr wchar_t kUsual[] = L"instances";
+// The encrypted parts of the firmware, as in iDroid's tools/fwprep/install.go.
+constexpr const wchar_t* kArchives[] = {L"141-10327-223.dmg.aea", L"141-09773-235.dmg.aea"};
 
 fs::path chosen(const fs::path& home) { return home / L"current-system"; }
 fs::path elsewhere(const fs::path& home) { return home / L"instances-folder"; }  // holds the folder that the user named
@@ -126,6 +128,29 @@ std::wstring fitting_name(const fs::path& source) {
   return good ? L"iOS-" + version : L"iOS";
 }
 
+fs::path kept_key(const fs::path& directory, const wchar_t* archive) { return directory / (std::wstring(archive) + L".pem"); }
+fs::path used_key(const fs::path& work, const wchar_t* archive) { return work / (std::wstring(archive) + L".key"); }
+bool is_key(const fs::path& file) {
+  constexpr uintmax_t kMost = 4096;
+  std::error_code error;
+  return fs::is_regular_file(file, error) && fs::file_size(file, error) <= kMost && contents(file).find("PRIVATE KEY-----") != std::string::npos;
+}
+// Puts the keys that are there where fwprep looks first. It asks Apple for one that does not fit.
+void bring_keys(const fs::path& home, const fs::path& beside, const fs::path& work) {
+  std::error_code error;
+  fs::create_directories(work, error);
+  for (const wchar_t* archive : kArchives)
+    for (const fs::path& directory : {keys(home), beside})
+      if (is_key(kept_key(directory, archive)) && fs::copy_file(kept_key(directory, archive), used_key(work, archive), fs::copy_options::skip_existing, error)) break;
+}
+// Of an archive that was opened with it.
+void keep_key(const fs::path& home, const fs::path& work, const wchar_t* archive) {
+  std::error_code error;
+  if (!is_key(used_key(work, archive))) return;
+  fs::create_directories(keys(home), error);
+  fs::copy_file(used_key(work, archive), kept_key(keys(home), archive), fs::copy_options::overwrite_existing, error);
+}
+
 // The mark of an import that goes on is the last to go: what is left can be told from a system.
 bool clear_away(const fs::path& place, uint64_t* freed = nullptr) {
   const DWORD kind = GetFileAttributesW(place.c_str());
@@ -162,9 +187,23 @@ bool clear_away(const fs::path& place, uint64_t* freed = nullptr) {
   CloseHandle(handle);
   return gone;
 }
-void clear_system(const fs::path& directory) {
+bool clear_system(const fs::path& directory) {
   constexpr int kTries = 10;
-  for (int i = 0; i < kTries && !clear_away(any_length(directory)); ++i) Sleep(300);
+  for (int i = 0; i < kTries; ++i) {
+    if (clear_away(any_length(directory))) return true;
+    Sleep(300);
+  }
+  return false;
+}
+// Whether the process that the mark names still imports it.
+bool imports(const System& system) {
+  const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, strtoul(contents(system.directory / kImporting).c_str(), nullptr, 10));
+  if (!process) return false;
+  wchar_t program[MAX_PATH]{};
+  DWORD size = MAX_PATH, code = 0;
+  const bool there = GetExitCodeProcess(process, &code) && code == STILL_ACTIVE && QueryFullProcessImageNameW(process, 0, program, &size);
+  CloseHandle(process);
+  return there && !_wcsicmp(fs::path(program).filename().c_str(), L"ibolo64.exe");
 }
 
 // Its volume, "C:\", of a place that need not be there yet.
@@ -309,6 +348,11 @@ bool clean(const fs::path& root, uint64_t* freed) {
   return all;
 }
 
+fs::path keys(const fs::path& home) { return home / L"keys"; }
+bool has_keys(const fs::path& home) {
+  return std::all_of(std::begin(kArchives), std::end(kArchives), [&](const wchar_t* archive) { return is_key(kept_key(keys(home), archive)); });
+}
+
 bool import(const Places& places, const fs::path& source, std::wstring* name, const Progress& progress, std::string* wrong) {
   constexpr uintmax_t kNeeded = 22ull << 30;
   const fs::path tool = places.part(L"fwprep.exe"), ikernel = places.bin / L"ikernel.exe", place = folder(places.home),
@@ -363,15 +407,19 @@ bool import(const Places& places, const fs::path& source, std::wstring* name, co
                               : CreateFileW(any_length(source).c_str(), GENERIC_READ, FILE_SHARE_READ, &inherited, OPEN_EXISTING,
                                             FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (input == INVALID_HANDLE_VALUE) return give_up("cannot read " + to_utf8(source.wstring()));
-  const fs::path work = made.directory / L"work";
-  std::vector<std::wstring> words{L"install", L"-firmware", folder ? fs::absolute(source, error).wstring() : work.wstring(),
-                                  L"-root",   made.root().wstring(), L"-ikernel", L"none", folder ? L"-keep" : L"-local-ipsw"};
+  const fs::path work = made.directory / L"work", members = folder ? fs::absolute(source, error) : work;
+  bring_keys(places.home, folder ? members : source.parent_path(), members);
+  std::vector<std::wstring> words{L"install", L"-firmware", members.wstring(), L"-root", made.root().wstring(),
+                                  L"-ikernel", L"none", folder ? L"-keep" : L"-local-ipsw"};
   std::string step, trouble;
   DeleteFileW(log.c_str());
   const bool unpacked = run(tool, words, input, log, [&](const std::string& line) {
     long long done = 0, total = 0;
     if (!line.compare(0, 5, "step ")) {
       step = line.substr(5);
+      // Each step begins when the archive of the one before is unpacked.
+      if (step == "cryptex") keep_key(places.home, members, kArchives[0]);
+      if (step == "cache") keep_key(places.home, members, kArchives[1]);
       if (step != "done") progress(step, 0);
     } else if (sscanf(line.c_str(), "progress %lld %lld", &done, &total) == 2 && total > 0) {
       progress(step, std::clamp(static_cast<double>(done) / static_cast<double>(total), 0.0, 1.0));
@@ -388,6 +436,30 @@ bool import(const Places& places, const fs::path& source, std::wstring* name, co
   if (!make_disk(ikernel, made, log)) return give_up("the disk cannot be made, see " + to_utf8(log.wstring()));
   fs::remove(made.directory / kImporting, error);
   if (!graphics) *wrong = "without the graphics driver: iOS draws slowly and incompletely";
+  return true;
+}
+
+bool erase(const fs::path& home, const std::wstring& name, std::string* wrong) {
+  const std::vector<System> present = all(home);
+  const auto found = std::find_if(present.begin(), present.end(), [&](const System& s) { return s.name == name; });
+  if (found == present.end()) {
+    *wrong = "no such system: " + to_utf8(name);
+    return false;
+  }
+  if (runs(*found) || imports(*found)) {
+    *wrong = "the system is in use: " + to_utf8(name);
+    return false;
+  }
+  // What a deletion that is cut off leaves is not taken for a system.
+  const bool marked = static_cast<bool>(std::ofstream(found->directory / kImporting, std::ios::binary | std::ios::trunc) << 0 << std::flush);
+  if (!marked || !clear_system(found->directory)) {
+    *wrong = "the system could not be deleted: " + to_utf8(name);
+    return false;
+  }
+  if (_wcsicmp(current(home).c_str(), name.c_str())) return true;
+  const auto other = std::find_if(present.begin(), present.end(), [&](const System& s) { return s.complete && s.name != name; });
+  std::string no;
+  if (other != present.end()) use(home, other->name, &no);
   return true;
 }
 

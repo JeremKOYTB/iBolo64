@@ -13,3 +13,18 @@ BEGIN
   DEFPUSHBUTTON "", 1, 114, 58, 46, 15
   PUSHBUTTON "", 2, 164, 58, 46, 15
 END
+
+// About; the same.
+3 DIALOGEX 0, 0, 210, 154
+STYLE 0x90C80880
+FONT 9, "Segoe UI"
+BEGIN
+  CONTROL "", 10, "Static", 0x50000203, 5, 10, 200, 32  // an icon, in the middle
+  CTEXT "", 11, 5, 46, 200, 13
+  CTEXT "", 12, 5, 61, 200, 10
+  PUSHBUTTON "", 13, 65, 75, 80, 15
+  CTEXT "", 14, 5, 94, 200, 10
+  CTEXT "", 15, 5, 114, 200, 10
+  CONTROL "", 16, "Static", 0x50000103, 52, 129, 9, 9
+  CONTROL "", 17, "SysLink", 0x50010000, 65, 129, 110, 10
+END

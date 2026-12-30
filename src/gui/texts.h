@@ -63,6 +63,17 @@ inline constexpr Text kDownloadOpened{L"已在浏览器中打开 Apple 的下载
                                       L"Apple のダウンロードリンクをブラウザーで開きました（約 11.4 GB）。完了後、ファイルをこのウィンドウにドロップしてください。",
                                       L"브라우저에서 Apple 다운로드 링크를 열었습니다(약 11.4GB). 완료되면 파일을 이 창에 끌어다 놓으십시오."};
 inline constexpr Text kNoBrowser{L"无法打开浏览器。", L"無法開啟瀏覽器。", L"The browser could not be opened.", L"ブラウザーを開けませんでした。", L"브라우저를 열 수 없습니다."};
+inline constexpr Text kAbout{L"关于", L"關於", L"About", L"バージョン情報", L"정보"};
+inline constexpr Text kVersion{L"版本 {0}", L"版本 {0}", L"Version {0}", L"バージョン {0}", L"버전 {0}"};
+inline constexpr Text kCheckUpdate{L"检查更新", L"檢查更新", L"Check for updates", L"更新を確認", L"업데이트 확인"};
+inline constexpr Text kCheckingUpdate{L"正在检查…", L"正在檢查…", L"Checking…", L"確認しています…", L"확인하는 중…"};
+inline constexpr Text kUpToDate{L"已是最新版本", L"已是最新版本", L"Up to date", L"最新バージョンです", L"최신 버전입니다"};
+inline constexpr Text kNewVersion{L"发现新版本 {0}", L"發現新版本 {0}", L"Version {0} is available", L"新バージョン {0} があります", L"새 버전 {0}이(가) 있습니다"};
+inline constexpr Text kCheckFailed{L"检查失败，请稍后重试", L"檢查失敗，請稍後重試", L"Check failed. Try again later.", L"確認できませんでした", L"확인하지 못했습니다"};
+inline constexpr Text kGetUpdate{L"前往下载", L"前往下載", L"Download", L"ダウンロード", L"다운로드"};
+inline constexpr Text kAskStar{L"好用的话，就去 GitHub 点个星支持本项目。", L"好用的話，就去 GitHub 點個星支持本專案。", L"Like it? Give the project a star on GitHub.",
+                               L"気に入ったら、GitHub でスターをお願いします。", L"마음에 드시면 GitHub에서 스타를 눌러 주십시오."};
+inline constexpr Text kCopyLink{L"复制链接", L"複製連結", L"Copy link", L"リンクをコピー", L"링크 복사"};
 inline constexpr Text kImport{L"导入 IPSW", L"匯入 IPSW", L"Import IPSW", L"IPSW をインポート", L"IPSW 가져오기"};
 inline constexpr Text kLocation{L"存放位置", L"存放位置", L"Storage location", L"保存場所", L"저장 위치"};
 inline constexpr Text kStart{L"启动系统", L"啟動系統", L"Start", L"起動", L"시작"};
@@ -115,6 +126,15 @@ inline constexpr Text kInstalling{L"正在安装应用…", L"正在安裝 App�
 inline constexpr Text kHandling{L"正在处理文件：{0} 个…", L"正在處理檔案：{0} 個…", L"Processing files: {0}…", L"ファイルを処理しています（{0} 件）…", L"파일을 처리하는 중({0}개)…"};
 inline constexpr Text kMoving{L"正在移动系统…", L"正在移動系統…", L"Moving the systems…", L"システムを移動しています…", L"시스템을 이동하는 중…"};
 inline constexpr Text kChangingLocation{L"正在更改位置…", L"正在更改位置…", L"Changing the location…", L"保存場所を変更しています…", L"위치를 변경하는 중…"};
+inline constexpr Text kDeleteSystem{L"删除系统…", L"刪除系統…", L"Delete system…", L"システムを削除…", L"시스템 삭제…"};
+inline constexpr Text kAskDelete{L"是否删除“{0}”？", L"是否刪除「{0}」？", L"Delete “{0}”?", L"「{0}」を削除しますか？", L"“{0}”을(를) 삭제하시겠습니까?"};
+inline constexpr Text kAskDeleteMore{L"其中的应用和数据将一并删除，且无法恢复。", L"其中的 App 和資料將一併刪除，且無法復原。",
+                                     L"Its apps and data will be deleted, too. This cannot be undone.", L"アプリとデータも削除され、元に戻せません。",
+                                     L"앱과 데이터도 함께 삭제되며 복구할 수 없습니다."};
+inline constexpr Text kDelete{L"删除", L"刪除", L"Delete", L"削除", L"삭제"};
+inline constexpr Text kDeleting{L"正在删除系统…", L"正在刪除系統…", L"Deleting the system…", L"システムを削除しています…", L"시스템을 삭제하는 중…"};
+inline constexpr Text kBeingDeleted{L"正在删除", L"正在刪除", L"Deleting", L"削除中", L"삭제하는 중"};
+inline constexpr Text kDeleted{L"已删除 {0}。", L"已刪除 {0}。", L"{0} has been deleted.", L"{0} を削除しました。", L"{0}을(를) 삭제했습니다."};
 inline constexpr Text kCleaning{L"正在清理缓存…", L"正在清理快取…", L"Clearing the cache…", L"キャッシュを消去しています…", L"캐시를 지우는 중…"};
 inline constexpr Text kCameraGoesOn{L"正在开启相机…", L"正在開啟相機…", L"Turning the camera on…", L"カメラをオンにしています…", L"카메라를 켜는 중…"};
 inline constexpr Text kCameraGoesOff{L"正在关闭相机…", L"正在關閉相機…", L"Turning the camera off…", L"カメラをオフにしています…", L"카메라를 끄는 중…"};
@@ -124,6 +144,11 @@ inline constexpr Text kStarted{L"iOS 已启动，请等待主屏幕出现。首�
                                L"iOS has started. Wait for the Home Screen. First runs, new apps and updates cause high CPU use and stutter. It usually gets smooth in a few minutes.",
                                L"iOS を起動しました。ホーム画面の表示をお待ちください。初回の起動時、アプリを初めて開くとき、更新後は CPU 使用率が高くなり、カクつきます。通常、数分で滑らかになります。",
                                L"iOS를 시작했습니다. 홈 화면을 기다리십시오. 첫 실행, 앱을 처음 열 때, 업데이트 후에는 CPU 사용량이 높고 버벅거리며, 보통 몇 분 후 부드러워집니다."};
+inline constexpr Text kStartedFirst{L"首次启动约需 5 分钟才能进入桌面，进入桌面后通常使用 15 分钟才会变得流畅。",
+                                    L"首次啟動約需 5 分鐘才能進入桌面，進入桌面後通常使用 15 分鐘才會變得流暢。",
+                                    L"The first start takes about 5 minutes. After that, it usually takes 15 minutes of use to become smooth.",
+                                    L"初回の起動には約 5 分かかります。その後、通常 15 分ほど使用すると滑らかになります。",
+                                    L"첫 시작에는 약 5분이 걸리며, 그 후 보통 15분 정도 사용하면 부드러워집니다."};
 inline constexpr Text kIsOff{L"iOS 已关机。", L"iOS 已關機。", L"iOS has shut down.", L"iOS を終了しました。", L"iOS를 종료했습니다."};
 inline constexpr Text kQueued{L"已加入安装队列，启动 iOS 后自动安装。", L"已加入安裝佇列，啟動 iOS 後自動安裝。", L"Queued. It will be installed when iOS starts.",
                               L"インストール待ちに追加しました。iOS の起動時に自動でインストールされます。", L"설치 대기열에 추가했습니다. iOS를 시작하면 자동으로 설치됩니다."};
@@ -162,11 +187,7 @@ inline constexpr Text kStepData{L"准备数据", L"準備資料", L"Preparing da
 inline constexpr Text kStepGraphics{L"添加图形驱动", L"加入圖形驅動程式", L"Adding graphics driver", L"描画ドライバーを追加中", L"그래픽 추가 중"};
 inline constexpr Text kStepDisk{L"创建数据盘", L"建立資料磁碟", L"Creating the disk", L"データディスクを作成中", L"데이터 디스크 생성 중"};
 inline constexpr Text kImportTime{L"正在导入固件，约需 5 分钟。", L"正在匯入韌體，約需 5 分鐘。", L"Importing the firmware. This takes about 5 minutes.", L"ファームウェアをインポートしています。約 5 分かかります。", L"펌웨어를 가져오는 중입니다. 약 5분이 걸립니다."};
-inline constexpr Text kImported{L"已导入 {0}。首次启动约需 5 分钟才能进入桌面，进入桌面后通常使用 15 分钟才会变得流畅。",
-                                L"已匯入 {0}。首次啟動約需 5 分鐘才能進入桌面，進入桌面後通常使用 15 分鐘才會變得流暢。",
-                                L"{0} has been imported. The first start takes about 5 minutes. After that, it usually takes 15 minutes of use to become smooth.",
-                                L"{0} をインポートしました。初回の起動には約 5 分かかります。その後、通常 15 分ほど使用すると滑らかになります。",
-                                L"{0}을(를) 가져왔습니다. 첫 시작에는 약 5분이 걸리며, 그 후 보통 15분 정도 사용하면 부드러워집니다."};
+inline constexpr Text kImported{L"已导入 {0}。", L"已匯入 {0}。", L"{0} has been imported.", L"{0} をインポートしました。", L"{0}을(를) 가져왔습니다."};
 inline constexpr Text kImportedPlain{L"已导入 {0}，但未找到图形驱动，画面可能缓慢或显示不完整。", L"已匯入 {0}，但找不到圖形驅動程式，畫面可能緩慢或顯示不完整。",
                                      L"{0} has been imported without its graphics driver. The picture may be slow or incomplete.",
                                      L"{0} をインポートしましたが、描画ドライバーが見つかりません。表示が遅い、または不完全な場合があります。",
@@ -199,6 +220,8 @@ inline constexpr Text kChooseFirmware{L"选择 iPhone 14 的 iOS 27.2.1 固件�
 inline constexpr Text kOpenFolder{L"打开文件夹", L"打開資料夾", L"Open folder", L"フォルダーを開く", L"폴더 열기"};
 inline constexpr Text kChangeLocation{L"更改位置…", L"更改位置…", L"Change location…", L"場所を変更…", L"위치 변경…"};
 inline constexpr Text kUsualLocation{L"恢复默认位置", L"還原預設位置", L"Use the default location", L"既定の場所に戻す", L"기본 위치로 복원"};
+inline constexpr Text kKeysSaved{L"固件密钥：已保存", L"韌體金鑰：已儲存", L"Firmware keys: saved", L"ファームウェアのキー：保存済み", L"펌웨어 키: 저장됨"};
+inline constexpr Text kKeysNotSaved{L"固件密钥：未保存", L"韌體金鑰：未儲存", L"Firmware keys: not saved", L"ファームウェアのキー：未保存", L"펌웨어 키: 저장되지 않음"};
 inline constexpr Text kAskMove{L"是否移动现有系统？", L"是否移動現有系統？", L"Move the existing systems?", L"既存のシステムを移動しますか？", L"기존 시스템을 이동하시겠습니까?"};
 inline constexpr Text kAskMoveMore{L"新位置：{0}\n\n如不移动，现有系统将保留在原位置，恢复原位置后可继续使用。", L"新位置：{0}\n\n如不移動，現有系統將保留在原位置，還原原位置後可繼續使用。",
                                    L"New location: {0}\n\nIf you do not move them, they stay where they are. You can use them again after changing back.",
@@ -288,7 +311,12 @@ inline constexpr struct {
                          L"The systems could not be moved and remain where they were. Close programs that use their files, then try again.",
                          L"移動できなかったため、システムは元の場所に残っています。ファイルを使用しているプログラムを閉じてやり直してください。",
                          L"이동하지 못해 시스템이 원래 위치에 남아 있습니다. 해당 파일을 사용하는 프로그램을 닫은 후 다시 시도하십시오."}},
-    {"no such host", {L"无法从 Apple 获取固件解密密钥，请检查网络后重试。", L"無法從 Apple 取得韌體解密金鑰，請檢查網路後重試。", L"The firmware keys could not be obtained from Apple. Check the network and try again.",
+    {"system is in use", {L"该系统正在使用，无法删除。", L"該系統正在使用，無法刪除。", L"The system is in use and cannot be deleted.", L"システムは使用中のため、削除できません。", L"시스템이 사용 중이므로 삭제할 수 없습니다."}},
+    {"system could not be deleted", {L"系统未能完全删除。请关闭正在使用其中文件的程序，然后重试。", L"系統未能完全刪除。請關閉正在使用其中檔案的程式，然後重試。",
+                                     L"The system could not be deleted completely. Close programs that use its files, then try again.",
+                                     L"システムを完全に削除できませんでした。ファイルを使用しているプログラムを閉じてやり直してください。",
+                                     L"시스템을 완전히 삭제하지 못했습니다. 해당 파일을 사용하는 프로그램을 닫은 후 다시 시도하십시오."}},
+    {"fcs-key URL", {L"无法从 Apple 获取固件解密密钥，请检查网络后重试。", L"無法從 Apple 取得韌體解密金鑰，請檢查網路後重試。", L"The firmware keys could not be obtained from Apple. Check the network and try again.",
                       L"Apple からファームウェアの復号キーを取得できません。ネットワークを確認してやり直してください。", L"Apple에서 펌웨어 복호화 키를 가져올 수 없습니다. 네트워크를 확인한 후 다시 시도하십시오."}},
     {"iOS takes too long", {L"安装超时，详见 {0}", L"安裝逾時，詳見 {0}", L"The installation timed out. See {0}", L"インストールがタイムアウトしました。詳細：{0}", L"설치 시간이 초과되었습니다. 자세한 내용: {0}"}},
     {"idroid-installd", {L"缺少安装组件，获取方法见 README。", L"缺少安裝元件，取得方法見 README。", L"The installation component is missing. See the README.", L"インストール用コンポーネントがありません。README を参照してください。",

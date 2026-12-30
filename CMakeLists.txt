@@ -125,9 +125,9 @@ set_source_files_properties(src/gui/ibolo64w.rc PROPERTIES OBJECT_DEPENDS
   "${CMAKE_SOURCE_DIR}/src/ibolo64.ico;${CMAKE_SOURCE_DIR}/src/gui/ibolo64w.manifest")
 add_executable(ibolo64w WIN32 src/gui/main.cpp src/cli/share.cpp src/cli/settings.cpp src/cli/systems.cpp $<TARGET_OBJECTS:window_resources>)
 target_include_directories(ibolo64w PRIVATE src)
-target_compile_definitions(ibolo64w PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
+target_compile_definitions(ibolo64w PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00 "IBOLO64_VERSION=L\"${PROJECT_VERSION}\"")
 target_compile_options(ibolo64w PRIVATE -Wall -Wextra)
-target_link_libraries(ibolo64w PRIVATE comctl32 dwmapi gdi32 gdiplus ntdll ole32 shell32 user32 uuid)
+target_link_libraries(ibolo64w PRIVATE comctl32 dwmapi gdi32 gdiplus ntdll ole32 shell32 user32 uuid winhttp)
 target_link_options(ibolo64w PRIVATE -municode -static)
 add_dependencies(ibolo64w ibolo64)
 

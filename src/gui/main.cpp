@@ -9,6 +9,7 @@
 #include <shellapi.h>
 #include <shlobj.h>
 #include <shobjidl.h>
+#include <winhttp.h>
 #include <winternl.h>
 
 #include <algorithm>
@@ -55,8 +56,9 @@ constexpr DWORD kBetweenLooks = 2000;
 constexpr int kWidth = 690, kHeight = 680, kSide = 210, kRow = 46;
 constexpr int kLeft = kSide + 20, kAcross = kWidth - kSide - 40, kHalf = (kAcross - 10) / 2, kThird = (kAcross - 20) / 3;
 
-enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700 };
+enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kAbout, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kShowKeys, kDeleteSystem, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700 };
 enum SerialBox : int { kSerialBox = 2, kSerialNote = 10, kSerialText, kSerialRandom, kSerialDefault };  // in ibolo64w.rc
+enum AboutBox : int { kAboutBox = 3, kAboutIcon = 10, kAboutName, kAboutVersion, kAboutCheck, kAboutFound, kAboutStar, kAboutMark, kAboutLink };
 
 // ---- what is seen --------------------------------------------------------------------------------
 
@@ -108,6 +110,7 @@ HANDLE g_look_now;
 Look g_look;
 bool g_looked = false;
 std::wstring g_working;  // what is being done
+std::wstring g_deleting;  // the system that is
 fs::path g_shown_file;   // that a click on the message shows
 HANDLE g_importing;      // the command line that imports
 bool g_import_busy = false, g_cancelled = false;
@@ -263,9 +266,11 @@ std::wstring explain(const std::string& said) {
 }
 
 Result start() {
+  std::error_code error;
+  const bool first = !fs::exists(here().log, error);  // each start writes it
   std::string said;
   if (command({L"start"}, &said)) return {false, explain(said), {}};
-  return {true, say(t::kStarted), {}};
+  return {true, say(first ? t::kStartedFirst : t::kStarted), {}};
 }
 Result stop() {
   std::string said;
@@ -351,6 +356,12 @@ Result clean() {
   if (command({L"clean"}, &said)) return {false, explain(said), {}};
   said.resize(said.find_last_not_of("\r\n ") + 1);
   return {true, fill(t::kCleaned, {idw::to_wide(said)}), {}};
+}
+Result erase(const std::wstring& name) {
+  std::string wrong;
+  const bool done = idw::systems::erase(here().home, name, &wrong);
+  find_system();
+  return {done, done ? fill(t::kDeleted, {name}) : explain(wrong), {}};
 }
 Result shoot() {
   // Not in Pictures: Windows may keep programs it does not know out of there.
@@ -506,7 +517,7 @@ void paint() {
     DrawIconEx(c.dc(), px(16), px(16), g_icon, px(36), px(36), 0, nullptr, DI_NORMAL);
     c.text(L"iBolo64", at(60, 16, kSide - 70, 36), g_big, g_colors.text, kLine);
     c.text(say(g_one_root ? t::kNamedSystem : t::kSystems), at(18, 68, kSide - 36, 22), g_small, g_colors.faint, kLine);
-    c.text(g_looked && !g_look.has_root ? say(t::kGetStarted) : here().root.parent_path().filename().wstring(), at(kLeft, 14, kAcross - 42, 32), g_title, g_colors.text, kLine);
+    c.text(g_looked && !g_look.has_root ? say(t::kGetStarted) : here().root.parent_path().filename().wstring(), at(kLeft, 14, kAcross - 84, 32), g_title, g_colors.text, kLine);
     static constexpr struct {
       t::Text name;
       int y;
@@ -543,8 +554,9 @@ void draw_system(const DRAWITEMSTRUCT& d) {
     c.dot(left, (all.bottom - size) / 2, size, s.runs ? g_colors.good : g_colors.line);
     const RECT middle{left + px(22), 0, all.right - px(8), all.bottom};
     c.text(s.name, {middle.left, px(4), middle.right, px(25)}, g_text, g_colors.text, DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
-    c.text(!s.complete ? say(g_importing ? t::kImporting : t::kIncomplete) : s.runs ? say(t::kRunning) : s.about, {middle.left, px(24), middle.right, px(41)}, g_small,
-           s.runs ? g_colors.good : s.complete || g_importing ? g_colors.faint : g_colors.bad, DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+    const bool goes = !g_deleting.empty() && s.name == g_deleting;
+    c.text(goes ? say(t::kBeingDeleted) : !s.complete ? say(g_importing ? t::kImporting : t::kIncomplete) : s.runs ? say(t::kRunning) : s.about, {middle.left, px(24), middle.right, px(41)}, g_small,
+           s.runs ? g_colors.good : goes || s.complete || g_importing ? g_colors.faint : g_colors.bad, DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
   }
   SetViewportOrgEx(dc, before.x, before.y, nullptr);
 }
@@ -599,9 +611,9 @@ void draw_item(const DRAWITEMSTRUCT& d) {
   const COLORREF line = focus ? g_colors.text : primary ? g_colors.accent : id == kInstall && hovered ? g_colors.accent : g_colors.line;
   c.box(r, id == kInstall ? 10 : 8, fill, line, static_cast<float>(focus ? px(2) : id == kInstall ? px(1) * 1.5f : px(1)), id == kInstall && !focus);
   const COLORREF color = off ? g_colors.idle : primary ? g_colors.on_accent : g_colors.text;
-  if (id == kInterface) {
-    constexpr wchar_t kGlobe[] = L"\xE774";
-    c.text(kGlobe, r, g_symbols, color, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+  if (id == kInterface || id == kAbout) {
+    constexpr wchar_t kGlobe[] = L"\xE774", kInfo[] = L"\xE946";
+    c.text(id == kAbout ? kInfo : kGlobe, r, g_symbols, color, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
     return;
   }
   if (id == kCamera || id == kMicrophone || id == kSound) {
@@ -658,6 +670,7 @@ void lay_out() {
   put(kDownload, 16, 538, kSide - 32, 36);
   put(kImport, 16, 584, kSide - 32, 36);
   put(kFolderOfAll, 16, 630, kSide - 32, 36);
+  put(kAbout, kLeft + kAcross - 76, 14, 34, 34);
   put(kInterface, kLeft + kAcross - 34, 14, 34, 34);
   put(kStatus, kLeft, 50, kAcross - 42, 22);
   put(kStart, kLeft, 80, kAcross, 38);
@@ -789,8 +802,8 @@ void give(Files files) {
   work(app && g_look.runs ? say(t::kInstalling) : fill(t::kHandling, {std::to_wstring(files.size())}), [files] { return take(files); });
 }
 
-// The button that was pressed; IDCANCEL also for none.
-int ask(const wchar_t* question, const wchar_t* more, const std::vector<TASKDIALOG_BUTTON>& buttons) {
+// The button that was pressed; IDCANCEL also for none. `usual`: the one for the Enter key, or else the first.
+int ask(const wchar_t* question, const wchar_t* more, const std::vector<TASKDIALOG_BUTTON>& buttons, int usual = 0) {
   TASKDIALOGCONFIG c{};
   c.cbSize = sizeof c;
   c.hwndParent = g_window;
@@ -800,7 +813,7 @@ int ask(const wchar_t* question, const wchar_t* more, const std::vector<TASKDIAL
   c.pszContent = more;
   c.cButtons = static_cast<UINT>(buttons.size());
   c.pButtons = buttons.data();
-  c.nDefaultButton = buttons.front().nButtonID;
+  c.nDefaultButton = usual ? usual : buttons.front().nButtonID;
   int pressed = IDCANCEL;
   return SUCCEEDED(TaskDialogIndirect(&c, &pressed, nullptr, nullptr)) ? pressed : IDCANCEL;
 }
@@ -873,6 +886,9 @@ void choose_folder() {
   AppendMenuW(menu, MF_STRING, kShowFolder, say(t::kOpenFolder));
   AppendMenuW(menu, MF_STRING, kOtherFolder, say(t::kChangeLocation));
   if (!usual) AppendMenuW(menu, MF_STRING, kUsualFolder, say(t::kUsualLocation));
+  const bool keys = idw::systems::has_keys(home);
+  AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  AppendMenuW(menu, MF_STRING | (keys ? 0 : MF_GRAYED), kShowKeys, say(keys ? t::kKeysSaved : t::kKeysNotSaved));
   RECT r;
   GetWindowRect(item(kFolderOfAll), &r);
   const int picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_BOTTOMALIGN, r.left, r.top, 0, g_window, nullptr);
@@ -882,6 +898,7 @@ void choose_folder() {
     fs::create_directories(now, error);
     ShellExecuteW(g_window, L"open", now.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
   }
+  if (picked == kShowKeys) ShellExecuteW(g_window, L"open", idw::systems::keys(home).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
   if (picked != kOtherFolder && picked != kUsualFolder) return;
   const fs::path to = picked == kUsualFolder ? home / L"instances" : choose_place(now);
   if (to.empty() || to == now) return;
@@ -1064,6 +1081,7 @@ void speak() {
 }
 void label() {
   SetWindowTextW(g_window, say(t::kTitle));
+  SetWindowTextW(item(kAbout), say(t::kAbout));
   SetWindowTextW(item(kInterface), say(t::kInterfaceLanguage));
   SetWindowTextW(item(kDownload), say(t::kDownload));
   SetWindowTextW(item(kImport), say(g_importing ? t::kCancelImport : t::kImport));
@@ -1112,6 +1130,173 @@ void download_firmware() {
   tell(say(opened ? t::kDownloadOpened : t::kNoBrowser), !opened);
 }
 
+// A version as one number that can be compared; 0: none.
+LPARAM version_in(const std::wstring& text) {
+  unsigned major = 0, minor = 0, patch = 0;
+  if (swscanf(text.c_str(), L"%u.%u.%u", &major, &minor, &patch) < 2 || (major | minor | patch) > 0xFFFF) return 0;
+  return static_cast<LPARAM>(major) << 32 | static_cast<LPARAM>(minor) << 16 | static_cast<LPARAM>(patch);
+}
+std::wstring version_text(LPARAM version) {
+  const std::wstring out = std::to_wstring(version >> 32) + L"." + std::to_wstring(version >> 16 & 0xFFFF);
+  return version & 0xFFFF ? out + L"." + std::to_wstring(version & 0xFFFF) : out;
+}
+// The page of the latest release, ".../releases/tag/v0.4.1"; empty: not found. GitHub is asked by the
+// project's number, which stays when the project or its owner gets another name.
+constexpr wchar_t kTag[] = L"/releases/tag/v";
+std::wstring latest_release() {
+  constexpr int kPatience = 10000;
+  constexpr size_t kMost = 1 << 20;
+  constexpr char kPage[] = "\"html_url\":\"";
+  const HINTERNET session = WinHttpOpen(L"iBolo64", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0);
+  if (session) WinHttpSetTimeouts(session, kPatience, kPatience, kPatience, kPatience);
+  const HINTERNET host = session ? WinHttpConnect(session, L"api.github.com", INTERNET_DEFAULT_HTTPS_PORT, 0) : nullptr;
+  const HINTERNET request = host ? WinHttpOpenRequest(host, L"GET", L"/repositories/1516771683/releases/latest", nullptr, nullptr, nullptr, WINHTTP_FLAG_SECURE) : nullptr;
+  std::string answer;
+  if (request && WinHttpSendRequest(request, nullptr, 0, nullptr, 0, 0, 0) && WinHttpReceiveResponse(request, nullptr)) {
+    char part[4096];
+    for (DWORD size; answer.size() < kMost && WinHttpReadData(request, part, sizeof part, &size) && size;) answer.append(part, size);
+  }
+  for (const HINTERNET h : {request, host, session})
+    if (h) WinHttpCloseHandle(h);
+  const size_t at = answer.find(kPage);  // the first is that of the release
+  if (at == std::string::npos) return {};
+  const size_t from = at + sizeof kPage - 1;
+  const std::wstring page = idw::to_wide(answer.substr(from, answer.find('"', from) - from));
+  return page.starts_with(L"https://github.com/") && page.find(kTag) != std::wstring::npos ? page : L"";
+}
+// GitHub's mark, black.
+HICON github_mark(int size) {
+  constexpr float kCurves[][6] = {  // each from the end of the one before, on a square of 16
+      {-4.42f, 0, -8, 3.58f, -8, 8},
+      {0, 3.54f, 2.29f, 6.53f, 5.47f, 7.59f},
+      {.4f, .07f, .55f, -.17f, .55f, -.38f},
+      {0, -.19f, -.01f, -.82f, -.01f, -1.49f},
+      {-2.01f, .37f, -2.53f, -.49f, -2.69f, -.94f},
+      {-.09f, -.23f, -.48f, -.94f, -.82f, -1.13f},
+      {-.28f, -.15f, -.68f, -.52f, -.01f, -.53f},
+      {.63f, -.01f, 1.08f, .58f, 1.23f, .82f},
+      {.72f, 1.21f, 1.87f, .87f, 2.33f, .66f},
+      {.07f, -.52f, .28f, -.87f, .51f, -1.07f},
+      {-1.78f, -.2f, -3.64f, -.89f, -3.64f, -3.95f},
+      {0, -.87f, .31f, -1.59f, .82f, -2.15f},
+      {-.08f, -.2f, -.36f, -1.02f, .08f, -2.12f},
+      {0, 0, .67f, -.21f, 2.2f, .82f},
+      {.64f, -.18f, 1.32f, -.27f, 2, -.27f},
+      {.68f, 0, 1.36f, .09f, 2, .27f},
+      {1.53f, -1.04f, 2.2f, -.82f, 2.2f, -.82f},
+      {.44f, 1.1f, .16f, 1.92f, .08f, 2.12f},
+      {.51f, .56f, .82f, 1.27f, .82f, 2.15f},
+      {0, 3.07f, -1.87f, 3.75f, -3.65f, 3.95f},
+      {.29f, .25f, .54f, .73f, .54f, 1.48f},
+      {0, 1.07f, -.01f, 1.93f, -.01f, 2.2f},
+      {0, .21f, .15f, .46f, .55f, .38f},
+      {3.16f, -1.06f, 5.45f, -4.05f, 5.45f, -7.59f},
+      {0, -4.42f, -3.58f, -8, -8, -8},
+  };
+  Gdiplus::GraphicsPath path;
+  float x = 8, y = 0;
+  for (const auto& c : kCurves) {
+    path.AddBezier(x, y, x + c[0], y + c[1], x + c[2], y + c[3], x + c[4], y + c[5]);
+    x += c[4];
+    y += c[5];
+  }
+  Gdiplus::Bitmap bitmap(size, size, PixelFormat32bppARGB);
+  Gdiplus::Graphics g(&bitmap);
+  g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+  g.ScaleTransform(static_cast<float>(size) / 16, static_cast<float>(size) / 16);
+  const Gdiplus::SolidBrush brush(Gdiplus::Color(255, 0, 0, 0));
+  g.FillPath(&brush, &path);
+  HICON icon = nullptr;
+  bitmap.GetHICON(&icon);
+  return icon;
+}
+void copy_text(HWND owner, const std::wstring& text) {
+  const size_t size = (text.size() + 1) * sizeof(wchar_t);
+  const HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, size);
+  if (!memory) return;
+  memcpy(GlobalLock(memory), text.c_str(), size);
+  GlobalUnlock(memory);
+  bool given = false;
+  if (OpenClipboard(owner)) {
+    given = EmptyClipboard() && SetClipboardData(CF_UNICODETEXT, memory);
+    CloseClipboard();
+  }
+  if (!given) GlobalFree(memory);
+}
+
+constexpr wchar_t kProject[] = L"https://github.com/git9976/iBolo64";
+std::wstring g_newer;  // the page of a newer release that was found
+INT_PTR CALLBACK about_box(HWND box, UINT message, WPARAM w, LPARAM l) {
+  constexpr UINT kChecked = WM_APP;
+  switch (message) {
+    case WM_INITDIALOG:
+      g_newer.clear();
+      SetWindowTextW(box, say(t::kAbout));
+      SendDlgItemMessageW(box, kAboutIcon, STM_SETICON, reinterpret_cast<WPARAM>(g_icon), 0);
+      SetDlgItemTextW(box, kAboutName, L"iBolo64");
+      SendDlgItemMessageW(box, kAboutName, WM_SETFONT, reinterpret_cast<WPARAM>(g_big), TRUE);
+      SetDlgItemTextW(box, kAboutVersion, fill(t::kVersion, {IBOLO64_VERSION}).c_str());
+      SetDlgItemTextW(box, kAboutCheck, say(t::kCheckUpdate));
+      SetDlgItemTextW(box, kAboutStar, say(t::kAskStar));
+      SendDlgItemMessageW(box, kAboutMark, STM_SETICON, static_cast<WPARAM>(l), 0);
+      SetDlgItemTextW(box, kAboutLink, L"<a>github.com/git9976/iBolo64</a>");
+      return TRUE;
+    case kChecked: {
+      const std::unique_ptr<std::wstring> page(reinterpret_cast<std::wstring*>(l));
+      const LPARAM version = page->empty() ? 0 : version_in(page->substr(page->find(kTag) + std::size(kTag) - 1));
+      if (version > version_in(IBOLO64_VERSION)) g_newer = *page;
+      SetDlgItemTextW(box, kAboutFound, !version ? say(t::kCheckFailed) : !g_newer.empty() ? fill(t::kNewVersion, {version_text(version)}).c_str() : say(t::kUpToDate));
+      if (!g_newer.empty()) SetDlgItemTextW(box, kAboutCheck, say(t::kGetUpdate));
+      EnableWindow(GetDlgItem(box, kAboutCheck), TRUE);
+      return TRUE;
+    }
+    case WM_COMMAND:
+      if (LOWORD(w) == kAboutCheck && g_newer.empty()) {
+        SetDlgItemTextW(box, kAboutFound, say(t::kCheckingUpdate));
+        SetFocus(GetDlgItem(box, kAboutLink));
+        EnableWindow(GetDlgItem(box, kAboutCheck), FALSE);
+        std::thread([box] {
+          auto page = std::make_unique<std::wstring>(latest_release());
+          if (PostMessageW(box, kChecked, 0, reinterpret_cast<LPARAM>(page.get()))) page.release();
+        }).detach();
+        return TRUE;
+      }
+      if (LOWORD(w) != kAboutCheck && LOWORD(w) != kAboutMark && LOWORD(w) != IDCANCEL) return FALSE;
+      EndDialog(box, LOWORD(w));
+      return TRUE;
+    case WM_NOTIFY: {
+      const auto& what = *reinterpret_cast<const NMHDR*>(l);
+      if (what.idFrom != kAboutLink || (what.code != NM_CLICK && what.code != NM_RETURN)) return FALSE;
+      EndDialog(box, kAboutLink);
+      return TRUE;
+    }
+    case WM_CONTEXTMENU: {
+      const HWND link = GetDlgItem(box, kAboutLink);
+      if (reinterpret_cast<HWND>(w) != link) return FALSE;
+      POINT at{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
+      if (l == -1) {  // from the keyboard
+        at = {px(10), px(10)};
+        ClientToScreen(link, &at);
+      }
+      const HMENU menu = CreatePopupMenu();
+      AppendMenuW(menu, MF_STRING, kAboutLink, say(t::kCopyLink));
+      if (TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, at.x, at.y, 0, box, nullptr) == kAboutLink) copy_text(box, kProject);
+      DestroyMenu(menu);
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+void show_about() {
+  const INITCOMMONCONTROLSEX links{sizeof links, ICC_LINK_CLASS};
+  InitCommonControlsEx(&links);
+  const HICON mark = github_mark(px(16));
+  const INT_PTR pressed = DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(kAboutBox), g_window, about_box, reinterpret_cast<LPARAM>(mark));
+  if (mark) DestroyIcon(mark);
+  if (pressed != kAboutCheck && pressed != kAboutMark && pressed != kAboutLink) return;
+  const std::wstring page = pressed == kAboutCheck ? g_newer : kProject;
+  if (reinterpret_cast<INT_PTR>(ShellExecuteW(g_window, L"open", page.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) <= 32) tell(say(t::kNoBrowser), true);
+}
 void press(int id) {
   if (id == kMessage && !g_shown_file.empty()) return show_file(g_shown_file);
   if (id == kImport && !g_import_busy) return give(choose(true));
@@ -1124,6 +1309,7 @@ void press(int id) {
   }
   if (id == kInterface) return choose_interface();
   if (id == kDownload) return download_firmware();
+  if (id == kAbout) return show_about();
   if (!g_working.empty()) return;
   switch (id) {
     case kStart: return work(say(t::kStarting), start);
@@ -1176,7 +1362,7 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
       };
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW, kStatus);
       add(L"LISTBOX", WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, kSystems);
-      for (const Id id : {kDownload, kImport, kFolderOfAll, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kClean, kCamera, kMicrophone, kSound, kInterface})
+      for (const Id id : {kDownload, kImport, kFolderOfAll, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kClean, kCamera, kMicrophone, kSound, kAbout, kInterface})
         SetWindowSubclass(add(L"BUTTON", WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, id), button_proc, 0, 0);
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW | SS_NOTIFY, kMessage);
       add(L"STATIC", SS_OWNERDRAW, kImportShown);
@@ -1196,6 +1382,7 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
     case kFinished: {
       const std::unique_ptr<Result> result(reinterpret_cast<Result*>(l));
       g_working.clear();
+      g_deleting.clear();
       g_look = result->look;
       tell(result->text, !result->done, result->file);
       refresh();
@@ -1255,11 +1442,18 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
         index = HIWORD(hit) ? -1 : LOWORD(hit);
       }
       if (index < 0 || index >= static_cast<int>(g_look.systems.size())) return 0;
-      const fs::path place = g_look.systems[static_cast<size_t>(index)].directory;
+      const Look::Row s = g_look.systems[static_cast<size_t>(index)];
+      const bool used = s.runs || (!s.complete && g_import_busy);
       const HMENU menu = CreatePopupMenu();
       AppendMenuW(menu, MF_STRING, kShowPlace, say(t::kShowInExplorer));
-      if (TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, at.x, at.y, 0, window, nullptr) == kShowPlace) show_file(place);
+      AppendMenuW(menu, MF_STRING | (used ? MF_GRAYED : 0), kDeleteSystem, say(t::kDeleteSystem));
+      const int picked = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, at.x, at.y, 0, window, nullptr);
       DestroyMenu(menu);
+      if (picked == kShowPlace) show_file(s.directory);
+      if (picked == kDeleteSystem && ask(fill(t::kAskDelete, {s.name}).c_str(), say(t::kAskDeleteMore), {{IDOK, say(t::kDelete)}, {IDCANCEL, say(t::kCancel)}}, IDCANCEL) == IDOK) {
+        g_deleting = s.name;
+        work(say(t::kDeleting), [name = s.name] { return erase(name); });
+      }
       return 0;
     }
     case WM_COMMAND:
