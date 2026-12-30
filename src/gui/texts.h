@@ -119,10 +119,11 @@ inline constexpr Text kCleaning{L"正在清理缓存…", L"正在清理快取�
 inline constexpr Text kCameraGoesOn{L"正在开启相机…", L"正在開啟相機…", L"Turning the camera on…", L"カメラをオンにしています…", L"카메라를 켜는 중…"};
 inline constexpr Text kCameraGoesOff{L"正在关闭相机…", L"正在關閉相機…", L"Turning the camera off…", L"カメラをオフにしています…", L"카메라를 끄는 중…"};
 
-inline constexpr Text kStarted{L"iOS 已启动，主屏幕约一分钟后出现；首次启动或更新后需要几分钟。", L"iOS 已啟動，主畫面約一分鐘後出現；首次啟動或更新後需要幾分鐘。",
-                               L"iOS has started. The Home Screen appears after about a minute. The first start, or one after an update, takes several minutes.",
-                               L"iOS を起動しました。ホーム画面は約 1 分後に表示されます。初回やアップデート後は数分かかります。",
-                               L"iOS를 시작했습니다. 홈 화면은 약 1분 후에 나타납니다. 처음 시작하거나 업데이트한 후에는 몇 분이 걸립니다."};
+inline constexpr Text kStarted{L"iOS 已启动，请等待主屏幕出现。首次运行、首次打开应用、更新软件时，CPU 占用高并会卡顿，通常需要几分钟才会流畅。",
+                               L"iOS 已啟動，請等待主畫面出現。首次執行、首次打開 App、更新軟體時，CPU 使用率高並會卡頓，通常需要幾分鐘才會流暢。",
+                               L"iOS has started. Wait for the Home Screen. First runs, new apps and updates cause high CPU use and stutter. It usually gets smooth in a few minutes.",
+                               L"iOS を起動しました。ホーム画面の表示をお待ちください。初回の起動時、アプリを初めて開くとき、更新後は CPU 使用率が高くなり、カクつきます。通常、数分で滑らかになります。",
+                               L"iOS를 시작했습니다. 홈 화면을 기다리십시오. 첫 실행, 앱을 처음 열 때, 업데이트 후에는 CPU 사용량이 높고 버벅거리며, 보통 몇 분 후 부드러워집니다."};
 inline constexpr Text kIsOff{L"iOS 已关机。", L"iOS 已關機。", L"iOS has shut down.", L"iOS を終了しました。", L"iOS를 종료했습니다."};
 inline constexpr Text kQueued{L"已加入安装队列，启动 iOS 后自动安装。", L"已加入安裝佇列，啟動 iOS 後自動安裝。", L"Queued. It will be installed when iOS starts.",
                               L"インストール待ちに追加しました。iOS の起動時に自動でインストールされます。", L"설치 대기열에 추가했습니다. iOS를 시작하면 자동으로 설치됩니다."};
@@ -161,8 +162,11 @@ inline constexpr Text kStepData{L"准备数据", L"準備資料", L"Preparing da
 inline constexpr Text kStepGraphics{L"添加图形驱动", L"加入圖形驅動程式", L"Adding graphics driver", L"描画ドライバーを追加中", L"그래픽 추가 중"};
 inline constexpr Text kStepDisk{L"创建数据盘", L"建立資料磁碟", L"Creating the disk", L"データディスクを作成中", L"데이터 디스크 생성 중"};
 inline constexpr Text kImportTime{L"正在导入固件，约需 5 分钟。", L"正在匯入韌體，約需 5 分鐘。", L"Importing the firmware. This takes about 5 minutes.", L"ファームウェアをインポートしています。約 5 分かかります。", L"펌웨어를 가져오는 중입니다. 약 5분이 걸립니다."};
-inline constexpr Text kImported{L"已导入 {0}。首次启动约需 5 分钟，期间卡顿属于正常现象。", L"已匯入 {0}。首次啟動約需 5 分鐘，期間卡頓屬於正常現象。", L"{0} has been imported. The first start takes about 5 minutes. Stuttering is normal during that time.",
-                                L"{0} をインポートしました。初回の起動には約 5 分かかります。その間のカクつきは異常ではありません。", L"{0}을(를) 가져왔습니다. 첫 시작에는 약 5분이 걸리며, 그동안의 끊김은 정상적인 현상입니다."};
+inline constexpr Text kImported{L"已导入 {0}。首次启动约需 5 分钟才能进入桌面，进入桌面后通常使用 15 分钟才会变得流畅。",
+                                L"已匯入 {0}。首次啟動約需 5 分鐘才能進入桌面，進入桌面後通常使用 15 分鐘才會變得流暢。",
+                                L"{0} has been imported. The first start takes about 5 minutes. After that, it usually takes 15 minutes of use to become smooth.",
+                                L"{0} をインポートしました。初回の起動には約 5 分かかります。その後、通常 15 分ほど使用すると滑らかになります。",
+                                L"{0}을(를) 가져왔습니다. 첫 시작에는 약 5분이 걸리며, 그 후 보통 15분 정도 사용하면 부드러워집니다."};
 inline constexpr Text kImportedPlain{L"已导入 {0}，但未找到图形驱动，画面可能缓慢或显示不完整。", L"已匯入 {0}，但找不到圖形驅動程式，畫面可能緩慢或顯示不完整。",
                                      L"{0} has been imported without its graphics driver. The picture may be slow or incomplete.",
                                      L"{0} をインポートしましたが、描画ドライバーが見つかりません。表示が遅い、または不完全な場合があります。",
