@@ -22,7 +22,7 @@ It currently reaches the Home Screen of iOS 27.2.1 and supports mouse and keyboa
 ### Requirements
 
 - An x64 processor and 64-bit Windows. Tested only on Windows 11 so far.
-- An NVIDIA graphics card. Others have not been tested.
+- An NVIDIA graphics card with Vulkan 1.3. Others have not been tested.
 - 16 GB of memory, and 32 GB of free space on an SSD formatted with NTFS.
 
 ### Steps

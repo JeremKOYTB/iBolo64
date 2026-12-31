@@ -22,7 +22,7 @@ iBolo64 基于 iDroid 开发，可在 x64 Windows 电脑上运行 iOS，无需�
 ### 电脑要求
 
 - x64 处理器，64 位 Windows。目前仅在 Windows 11 上完成测试。
-- NVIDIA 显卡。其他显卡未经测试。
+- 支持 Vulkan 1.3 的 NVIDIA 显卡。其他显卡未经测试。
 - 16 GB 内存，固态硬盘（NTFS 格式）有 32 GB 可用空间。
 
 ### 安装步骤

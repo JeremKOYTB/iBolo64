@@ -22,7 +22,7 @@ iBolo64 は iDroid をもとに開発された、x64 Windows PC で iOS を実�
 ### 動作要件
 
 - x64 プロセッサと 64 ビット版 Windows。現在、動作を確認しているのは Windows 11 のみです。
-- NVIDIA の GPU。ほかの GPU ではテストしていません。
+- Vulkan 1.3 に対応した NVIDIA の GPU。ほかの GPU ではテストしていません。
 - 16 GB のメモリと、SSD（NTFS 形式）に 32 GB の空き容量。
 
 ### 手順
