@@ -19,6 +19,7 @@
 #include "base/mac_keyboard.h"
 #include "base/pointer_choice.h"
 #include "base/camera_choice.h"
+#include "base/graphics_choice.h"
 #include "base/memory_choice.h"
 #include "base/microphone_choice.h"
 #include "base/refresh_choice.h"
@@ -80,6 +81,8 @@ constexpr char kUsage[] =
     "  glass [on|off]            macOS's Liquid Glass, off at first: it may reduce graphics performance\n"
     "  sip [on|off]              macOS's System Integrity Protection, on at first. off: programs of the\n"
     "                            Mac can change, and break, the system\n"
+    "  graphics [on|off]         whether the graphics card draws, from the next start on. Off is slower, but helps\n"
+    "                            where iOS does not start or shows no picture with it. Without a word: what is set\n"
     "  clean                     delete the temporary files that earlier starts of iOS have left; it must be off\n"
     "  share                     where the folder is that Windows and iOS share; whether iOS runs or not:\n"
     "    share ls [FOLDER]       what is in it\n"
@@ -264,6 +267,18 @@ int setting_command(const Places& places, const std::vector<std::wstring>& words
     if (!settings::set_serial(places.root, serial)) return fail("cannot save the serial number");
     say(settings::serial(places.root));
   }
+  if (Session(places.root).runs()) say("from the next start on");
+  return 0;
+}
+
+int graphics_command(const Places& places, const std::vector<std::wstring>& words) {
+  if (words.size() == 1) {
+    say(idw::graphics_choice::read(places.root) ? "on" : "off");
+    return 0;
+  }
+  const bool on = words[1] == L"on";
+  if (words.size() > 2 || (!on && words[1] != L"off")) return fail("graphics: on or off", 2);
+  if (!idw::graphics_choice::write(places.root, on)) return fail("cannot save this");
   if (Session(places.root).runs()) say("from the next start on");
   return 0;
 }
@@ -673,6 +688,7 @@ int wmain(int argc, wchar_t** argv) {
     return 0;
   }
   if (words[0] == L"language" || words[0] == L"serial") return setting_command(places, words);
+  if (words[0] == L"graphics") return graphics_command(places, words);
   if (words[0] == L"camera" || words[0] == L"microphone" || words[0] == L"sound") return device_command(places, words);
   if (words[0] == L"clean") {
     if (words.size() != 1) return fail("clean stands alone", 2);
