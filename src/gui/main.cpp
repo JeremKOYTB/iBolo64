@@ -30,6 +30,7 @@ using std::max;
 using std::min;
 #include <gdiplus.h>
 
+#include "base/graphics_choice.h"
 #include "base/mac_choice.h"
 #include "base/mac_display.h"
 #include "base/mac_glass.h"
@@ -65,7 +66,7 @@ constexpr int kWidth = 690, kHeight = 680, kSide = 210, kRow = 46;
 constexpr int kMacRow = 46;  // the macOS tab has one more row of settings
 constexpr int kLeft = kSide + 20, kAcross = kWidth - kSide - 40, kHalf = (kAcross - 10) / 2, kThird = (kAcross - 20) / 3;
 
-enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kAbout, kTabIos, kTabMac, kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kShowKeys, kDeleteSystem, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700, kResolutions = 800, kPointers = 900, kScales = 950, kKeyboards = 1000 };
+enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kAbout, kGraphics, kTabIos, kTabMac, kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kShowKeys, kDeleteSystem, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700, kResolutions = 800, kPointers = 900, kScales = 950, kKeyboards = 1000 };
 enum SerialBox : int { kSerialBox = 2, kSerialNote = 10, kSerialText, kSerialRandom, kSerialDefault };  // in ibolo64w.rc
 enum AboutBox : int { kAboutBox = 3, kAboutIcon = 10, kAboutName, kAboutVersion, kAboutCheck, kAboutFound, kAboutStar, kAboutMark, kAboutLink };
 
@@ -89,6 +90,7 @@ struct Look {
   bool glass = false;              // a Mac's Liquid Glass
   bool full_screen = false;        // a Mac's window from its start
   idw::mac_choice::Panel panel = idw::mac_choice::kOfTheMac;
+  bool graphics = true;        // the graphics card draws, from the next start on
   double used = 0, total = 0;  // GB of the computer
   std::vector<std::wstring> waiting;
   struct Row {
@@ -215,6 +217,7 @@ Look look() {
   out.camera = idw::camera_choice::read(places.root) != idw::camera_choice::Camera::kOff;
   out.microphone = idw::microphone_choice::read(places.root);
   out.sound = idw::sound_choice::read(places.root);
+  out.graphics = idw::graphics_choice::read(places.root);
   std::string answer, processes;
   if (out.has_root) {
     idw::Session session(places.root, 200);
@@ -693,10 +696,10 @@ void draw_item(const DRAWITEMSTRUCT& d) {
     c.text(id == kAbout ? kInfo : kGlobe, r, g_symbols, color, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
     return;
   }
-  if (id == kCamera || id == kMicrophone || id == kSound) {
-    const bool on = id == kCamera ? g_look.camera : id == kMicrophone ? g_look.microphone : g_look.sound;
+  if (id == kCamera || id == kMicrophone || id == kSound || id == kGraphics) {
+    const bool on = id == kCamera ? g_look.camera : id == kMicrophone ? g_look.microphone : id == kSound ? g_look.sound : g_look.graphics;
     const int height = px(20), top = (r.bottom - height) / 2, right = r.right - px(10), left = right - px(34), gap = px(3);
-    c.text(say(id == kCamera ? t::kCamera : id == kMicrophone ? t::kMicrophone : t::kSound), {px(12), 0, left, r.bottom}, g_text, color, DT_SINGLELINE | DT_VCENTER);
+    c.text(say(id == kCamera ? t::kCamera : id == kMicrophone ? t::kMicrophone : id == kSound ? t::kSound : t::kGraphics), {px(id == kGraphics ? 14 : 12), 0, left, r.bottom}, g_text, color, DT_SINGLELINE | DT_VCENTER);
     c.box({left, top, right, top + height}, 10, on && !off ? g_colors.good : g_colors.line, on && !off ? g_colors.good : g_colors.line);
     c.dot(on ? right - height + gap : left + gap, top + gap, height - 2 * gap, g_colors.card);
     return;
@@ -790,7 +793,8 @@ void lay_out() {
   put(kLanguage, kLeft, 536, kHalf, 40);
   put(kSerial, kLeft + kHalf + 10, 536, kHalf, 40);
   put(kKeyboard, kLeft, 584, kHalf, 38);
-  put(kClean, g_mac ? kLeft + kHalf + 10 : kLeft, 584, g_mac ? kHalf : kAcross, 38);
+  put(kGraphics, kLeft, 584, kHalf, 38);  // iOS only, where a Mac has its keyboard
+  put(kClean, kLeft + kHalf + 10, 584, kHalf, 38);
   put(kGlass, kLeft, 632, kHalf, 38);
   put(kFullScreen, kLeft + kHalf + 10, 632, kHalf, 38);
   put(kMessage, kLeft, g_mac ? 632 + kMacRow : 632, kAcross, 38);
@@ -862,10 +866,11 @@ void refresh() {
   set_text(kSip, std::wstring(L"SIP ") + say(g_look.sip_off ? t::kSipOff : t::kSipOn));
   set_text(kGlass, std::wstring(say(t::kGlass)) + L" " + say(g_look.glass ? t::kGlassOn : t::kGlassOff));
   set_text(kFullScreen, std::wstring(say(t::kFullScreen)) + L" " + say(g_look.full_screen ? t::kOn : t::kOff));
+  set_text(kGraphics, switched(g_look.graphics, t::kGraphics));
   const bool mac = g_mac;
-  for (const Id id : {kCamera, kMicrophone, kSound, kLanguage, kSerial}) ShowWindow(item(id), mac ? SW_HIDE : SW_SHOW);
+  for (const Id id : {kCamera, kMicrophone, kSound, kLanguage, kSerial, kGraphics}) ShowWindow(item(id), mac ? SW_HIDE : SW_SHOW);
   for (const Id id : {kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen}) ShowWindow(item(id), mac ? SW_SHOW : SW_HIDE);
-  for (const Id id : {kInstall, kFolder, kMemory, kRefresh, kLanguage, kSerial, kCamera, kMicrophone, kSound, kClean, kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen})
+  for (const Id id : {kInstall, kFolder, kMemory, kRefresh, kLanguage, kSerial, kCamera, kMicrophone, kSound, kGraphics, kClean, kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen})
     EnableWindow(item(id), idle && g_look.has_root);
   for (const Id id : {kTabIos, kTabMac}) {
     EnableWindow(item(id), idle);
@@ -1296,6 +1301,13 @@ void switch_sound() {
   tell(fill(on ? t::kSoundOn : t::kSoundOff, {here().root.parent_path().filename().wstring()}));
   refresh();
 }
+void switch_graphics() {
+  const bool on = !g_look.graphics;
+  if (!idw::graphics_choice::write(here().root, on)) return tell(say(t::kNotSaved), true);
+  g_look.graphics = on;
+  tell(fill(on ? t::kGraphicsOn : t::kGraphicsOff, {when_it_applies()}));
+  refresh();
+}
 
 // The window's own language: the one that was chosen here, or that of Windows.
 fs::path language_file() { return here().home / L"window-language"; }
@@ -1623,6 +1635,7 @@ void press(int id) {
     case kCamera: return switch_camera();
     case kMicrophone: return switch_microphone();
     case kSound: return switch_sound();
+    case kGraphics: return switch_graphics();
     case kShot: return work(say(t::kShooting), shoot);
     case kClean: return work(say(t::kCleaning), clean);
     case kResolution: return choose_resolution();
@@ -1671,7 +1684,7 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
       };
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW, kStatus);
       add(L"LISTBOX", WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, kSystems);
-      for (const Id id : {kDownload, kTabIos, kTabMac, kImport, kFolderOfAll, kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kClean, kCamera, kMicrophone, kSound, kAbout, kInterface})
+      for (const Id id : {kDownload, kTabIos, kTabMac, kImport, kFolderOfAll, kResolution, kPointer, kSip, kScale, kKeyboard, kGlass, kFullScreen, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kGraphics, kClean, kCamera, kMicrophone, kSound, kAbout, kInterface})
         SetWindowSubclass(add(L"BUTTON", WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, id), button_proc, 0, 0);
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW | SS_NOTIFY, kMessage);
       add(L"STATIC", SS_OWNERDRAW, kImportShown);
