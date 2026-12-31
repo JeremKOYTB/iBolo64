@@ -250,6 +250,7 @@ int host(const wchar_t* root, const Process& options, const panel_window::Option
   idroid::gpu::Device gpu;
   gpu.camera = *root && camera_host::installed(root);
   const bool shows = panel_window::start(screen, finish, phone.panel_width, phone.panel_height);
+  if (launchd && !options.gpu) logf("ikernel: graphics acceleration is off: the processor draws");
   const bool has_gpu = shows && launchd && options.gpu &&
                        gpu_host::start(panel_window::gpu_area(), panel_window::show_gpu_area, phone.panel_width, phone.panel_height,
                                        options.gpu_log, &gpu);

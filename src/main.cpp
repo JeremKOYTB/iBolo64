@@ -24,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "base/graphics_choice.h"
 #include "base/memory_choice.h"
 #include "base/refresh_choice.h"
 #include "base/serial_choice.h"
@@ -74,6 +75,7 @@ int wmain(int argc, wchar_t** argv) {
     screen.name = std::filesystem::absolute(root).parent_path().filename().wstring();
     options.memory = uint64_t{memory_choice::read(root)} << 30;
     options.refresh = refresh_choice::read(root);
+    if (!graphics_choice::read(root)) options.gpu = false;
     snprintf(options.serial, sizeof options.serial, "%s", serial_choice::read(root).c_str());
   }
   std::vector<std::string> arguments;

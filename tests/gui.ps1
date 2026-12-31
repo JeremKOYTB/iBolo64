@@ -12,7 +12,7 @@ Add-Type -Namespace Test -Name User -MemberDefinition @"
 [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr window);
 [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr window, uint message, IntPtr w, IntPtr l);
 "@
-$start = 100; $shot = 105; $sound = 118; $interface = 119; $close = 0x10; $command = 0x111; $key = 0x100
+$start = 100; $shot = 105; $sound = 118; $interface = 119; $graphics = 123; $close = 0x10; $command = 0x111; $key = 0x100
 $base = Join-Path $Build 'gui-test'
 if (Test-Path $base) { Remove-Item -Recurse -Force $base }
 $root = Join-Path $base 'root'
@@ -62,6 +62,10 @@ try {
   Wait-For 'sound off' { (Test-Path "$base\sound") -and (Get-Content "$base\sound") -eq 'off' }
   $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$sound, [IntPtr]::Zero)
   Wait-For 'sound on' { -not (Get-Content "$base\sound" -ErrorAction SilentlyContinue) }
+  $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$graphics, [IntPtr]::Zero)
+  Wait-For 'graphics off' { (Test-Path "$base\graphics") -and (Get-Content "$base\graphics") -eq 'off' }
+  $null = [Test.User]::PostMessageW($window, $command, [IntPtr]$graphics, [IntPtr]::Zero)
+  Wait-For 'graphics on' { -not (Get-Content "$base\graphics" -ErrorAction SilentlyContinue) }
   $session = Start-Process "$Build\ikernel.exe" "--no-window --root `"$root`" `"$Build\guest\waits`"" -WindowStyle Hidden -PassThru
   Wait-For 'running: screenshot' { Test-Enabled $shot }
   $second = Start-Process "$Build\ibolo64w.exe" "--root `"$root`" `"$base\A b.ipa`"" -WindowStyle Hidden -PassThru

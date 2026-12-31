@@ -90,6 +90,7 @@ inline constexpr Text kClean{L"清理缓存", L"清理快取", L"Clear cache", L
 inline constexpr Text kCamera{L"相机", L"相機", L"Camera", L"カメラ", L"카메라"};
 inline constexpr Text kMicrophone{L"麦克风", L"麥克風", L"Microphone", L"マイク", L"마이크"};
 inline constexpr Text kSound{L"声音", L"聲音", L"Sound", L"サウンド", L"소리"};
+inline constexpr Text kGraphics{L"显卡加速", L"顯示卡加速", L"Graphics acceleration", L"グラフィック高速化", L"그래픽 가속"};
 inline constexpr Text kSwitchedOn{L"{0}：开", L"{0}：開", L"{0}: on", L"{0}：オン", L"{0}: 켬"};  // for screen readers
 inline constexpr Text kSwitchedOff{L"{0}：关", L"{0}：關", L"{0}: off", L"{0}：オフ", L"{0}: 끔"};
 inline constexpr Text kDropHere{L"将 IPA 拖放到此处安装，或点击选择", L"將 IPA 拖放到此處安裝，或點按選擇", L"Drop an IPA here to install it, or click to choose one",
@@ -162,6 +163,9 @@ inline constexpr Text kAfterRestart{L"重启 iOS 后生效。", L"重新啟動 i
 inline constexpr Text kAtNextStart{L"下次启动时生效。", L"下次啟動時生效。", L"It applies from the next start.", L"次回の起動時に有効になります。", L"다음에 시작할 때 적용됩니다."};
 inline constexpr Text kMemorySet{L"内存上限已更改为 {0}，{1}", L"記憶體上限已更改為 {0}，{1}", L"Memory limit changed to {0}. {1}", L"メモリ上限を {0} に変更しました。{1}", L"메모리 한도를 {0}(으)로 변경했습니다. {1}"};
 inline constexpr Text kRefreshSet{L"刷新率已更改为 {0}，{1}", L"更新頻率已更改為 {0}，{1}", L"Refresh rate changed to {0}. {1}", L"リフレッシュレートを {0} に変更しました。{1}", L"주사율을 {0}(으)로 변경했습니다. {1}"};
+inline constexpr Text kGraphicsOn{L"显卡加速已开启，{0}", L"顯示卡加速已開啟，{0}", L"Graphics acceleration is on. {0}", L"グラフィック高速化をオンにしました。{0}", L"그래픽 가속을 켰습니다. {0}"};
+inline constexpr Text kGraphicsOff{L"显卡加速已关闭，画面会变慢，{0}", L"顯示卡加速已關閉，畫面會變慢，{0}", L"Graphics acceleration is off. iOS will be slower. {0}",
+                                  L"グラフィック高速化をオフにしました。動作は遅くなります。{0}", L"그래픽 가속을 껐습니다. 속도가 느려집니다. {0}"};
 inline constexpr Text kLanguageSet{L"iOS 语言已更改为{0}，{1}", L"iOS 語言已更改為{0}，{1}", L"iOS language changed to {0}. {1}", L"iOS の言語を{0}に変更しました。{1}", L"iOS 언어를 {0}(으)로 변경했습니다. {1}"};
 inline constexpr Text kSerialSet{L"序列号已更改为 {0}，{1}", L"序號已更改為 {0}，{1}", L"Serial number changed to {0}. {1}", L"シリアル番号を {0} に変更しました。{1}", L"일련 번호를 {0}(으)로 변경했습니다. {1}"};
 inline constexpr Text kCameraOn{L"{0} 的相机已开启，仅在使用时启用摄像头。", L"{0} 的相機已開啟，僅在使用時啟用攝影機。", L"The camera of {0} is on. The webcam runs only while an app uses it.",

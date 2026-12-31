@@ -29,6 +29,7 @@ using std::max;
 using std::min;
 #include <gdiplus.h>
 
+#include "base/graphics_choice.h"
 #include "base/memory_choice.h"
 #include "base/camera_choice.h"
 #include "base/microphone_choice.h"
@@ -56,7 +57,7 @@ constexpr DWORD kBetweenLooks = 2000;
 constexpr int kWidth = 690, kHeight = 680, kSide = 210, kRow = 46;
 constexpr int kLeft = kSide + 20, kAcross = kWidth - kSide - 40, kHalf = (kAcross - 10) / 2, kThird = (kAcross - 20) / 3;
 
-enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kAbout, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kShowKeys, kDeleteSystem, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700 };
+enum Id : int { kStart = 100, kStop, kRestart, kInstall, kFolder, kShot, kStatus, kMessage, kSystems, kImport, kImportShown, kMemory, kLanguage, kSerial, kCamera, kMicrophone, kFolderOfAll, kRefresh, kSound, kInterface, kClean, kDownload, kAbout, kGraphics, kShowPlace = 200, kShowFolder, kOtherFolder, kUsualFolder, kShowKeys, kDeleteSystem, kGigabytes = 300, kLanguages = 400, kRates = 500, kInterfaces = 700 };
 enum SerialBox : int { kSerialBox = 2, kSerialNote = 10, kSerialText, kSerialRandom, kSerialDefault };  // in ibolo64w.rc
 enum AboutBox : int { kAboutBox = 3, kAboutIcon = 10, kAboutName, kAboutVersion, kAboutCheck, kAboutFound, kAboutStar, kAboutMark, kAboutLink };
 
@@ -73,6 +74,7 @@ struct Look {
   idw::settings::Spoken language;
   std::string serial;
   bool camera = false, microphone = false, sound = true;
+  bool graphics = true;        // the graphics card draws, from the next start on
   double used = 0, total = 0;  // GB of the computer
   std::vector<std::wstring> waiting;
   struct Row {
@@ -172,6 +174,7 @@ Look look() {
   out.camera = idw::camera_choice::read(places.root) != idw::camera_choice::Camera::kOff;
   out.microphone = idw::microphone_choice::read(places.root);
   out.sound = idw::sound_choice::read(places.root);
+  out.graphics = idw::graphics_choice::read(places.root);
   std::string answer, processes;
   if (out.has_root) {
     idw::Session session(places.root, 200);
@@ -616,10 +619,10 @@ void draw_item(const DRAWITEMSTRUCT& d) {
     c.text(id == kAbout ? kInfo : kGlobe, r, g_symbols, color, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
     return;
   }
-  if (id == kCamera || id == kMicrophone || id == kSound) {
-    const bool on = id == kCamera ? g_look.camera : id == kMicrophone ? g_look.microphone : g_look.sound;
+  if (id == kCamera || id == kMicrophone || id == kSound || id == kGraphics) {
+    const bool on = id == kCamera ? g_look.camera : id == kMicrophone ? g_look.microphone : id == kSound ? g_look.sound : g_look.graphics;
     const int height = px(20), top = (r.bottom - height) / 2, right = r.right - px(10), left = right - px(34), gap = px(3);
-    c.text(say(id == kCamera ? t::kCamera : id == kMicrophone ? t::kMicrophone : t::kSound), {px(12), 0, left, r.bottom}, g_text, color, DT_SINGLELINE | DT_VCENTER);
+    c.text(say(id == kCamera ? t::kCamera : id == kMicrophone ? t::kMicrophone : id == kSound ? t::kSound : t::kGraphics), {px(id == kGraphics ? 14 : 12), 0, left, r.bottom}, g_text, color, DT_SINGLELINE | DT_VCENTER);
     c.box({left, top, right, top + height}, 10, on && !off ? g_colors.good : g_colors.line, on && !off ? g_colors.good : g_colors.line);
     c.dot(on ? right - height + gap : left + gap, top + gap, height - 2 * gap, g_colors.card);
     return;
@@ -686,7 +689,8 @@ void lay_out() {
   put(kRefresh, kLeft + kHalf + 10, 488, kHalf, 40);
   put(kLanguage, kLeft, 536, kHalf, 40);
   put(kSerial, kLeft + kHalf + 10, 536, kHalf, 40);
-  put(kClean, kLeft, 584, kAcross, 38);
+  put(kGraphics, kLeft, 584, kHalf, 40);
+  put(kClean, kLeft + kHalf + 10, 584, kHalf, 40);
   put(kMessage, kLeft, 632, kAcross, 38);
   SendMessageW(item(kSystems), LB_SETITEMHEIGHT, 0, px(kRow));
 }
@@ -749,7 +753,8 @@ void refresh() {
   set_text(kCamera, switched(g_look.camera, t::kCamera));
   set_text(kMicrophone, switched(g_look.microphone, t::kMicrophone));
   set_text(kSound, switched(g_look.sound, t::kSound));
-  for (const Id id : {kInstall, kFolder, kMemory, kRefresh, kLanguage, kSerial, kCamera, kMicrophone, kSound, kClean}) EnableWindow(item(id), idle && g_look.has_root);
+  set_text(kGraphics, switched(g_look.graphics, t::kGraphics));
+  for (const Id id : {kInstall, kFolder, kMemory, kRefresh, kLanguage, kSerial, kCamera, kMicrophone, kSound, kGraphics, kClean}) EnableWindow(item(id), idle && g_look.has_root);
   EnableWindow(item(kSystems), idle);
   EnableWindow(item(kFolderOfAll), idle && g_looked && !g_import_busy && !g_one_root);
   if (focus && (!IsWindowVisible(focus) || !IsWindowEnabled(focus))) SetFocus(g_window);
@@ -1051,6 +1056,13 @@ void switch_sound() {
   tell(fill(on ? t::kSoundOn : t::kSoundOff, {here().root.parent_path().filename().wstring()}));
   refresh();
 }
+void switch_graphics() {
+  const bool on = !g_look.graphics;
+  if (!idw::graphics_choice::write(here().root, on)) return tell(say(t::kNotSaved), true);
+  g_look.graphics = on;
+  tell(fill(on ? t::kGraphicsOn : t::kGraphicsOff, {when_it_applies()}));
+  refresh();
+}
 
 // The window's own language: the one that was chosen here, or that of Windows.
 fs::path language_file() { return here().home / L"window-language"; }
@@ -1328,6 +1340,7 @@ void press(int id) {
     case kCamera: return switch_camera();
     case kMicrophone: return switch_microphone();
     case kSound: return switch_sound();
+    case kGraphics: return switch_graphics();
     case kShot: return work(say(t::kShooting), shoot);
     case kClean: return work(say(t::kCleaning), clean);
     case kFolder: {
@@ -1362,7 +1375,7 @@ LRESULT CALLBACK handle(HWND window, UINT message, WPARAM w, LPARAM l) {
       };
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW, kStatus);
       add(L"LISTBOX", WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT, kSystems);
-      for (const Id id : {kDownload, kImport, kFolderOfAll, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kClean, kCamera, kMicrophone, kSound, kAbout, kInterface})
+      for (const Id id : {kDownload, kImport, kFolderOfAll, kStart, kRestart, kStop, kInstall, kFolder, kShot, kMemory, kRefresh, kLanguage, kSerial, kGraphics, kClean, kCamera, kMicrophone, kSound, kAbout, kInterface})
         SetWindowSubclass(add(L"BUTTON", WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW, id), button_proc, 0, 0);
       add(L"STATIC", WS_VISIBLE | SS_OWNERDRAW | SS_NOTIFY, kMessage);
       add(L"STATIC", SS_OWNERDRAW, kImportShown);
